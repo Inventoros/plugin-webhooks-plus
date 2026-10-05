@@ -1,4 +1,7 @@
 {
+    "nav": {
+        "title": "Webhooks+"
+    },
     "common": {
         "back": "Назад",
         "save": "Сохранить",

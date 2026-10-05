@@ -152,6 +152,7 @@ final class WebhooksPlusPlugin
     {
         register_menu_item([
             'label' => 'Webhooks+',
+            'label_key' => 'plugins.'.self::SLUG.'.nav.title',
             'route' => self::ROUTE.'dashboard',
             'permission' => Permissions::any(Permissions::all()),
             'position' => 905,
