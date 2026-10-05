@@ -27,16 +27,14 @@ const props = defineProps({
 
 const eventOptions = [{ name: '*', label: t('configure.allEvents') }, ...props.events.map((e) => ({ name: e.name, label: e.name }))];
 const noValue = ['exists', 'missing'];
-const templateExample = JSON.stringify(
-    {
-        ref: '{{ data.order.order_number }}',
-        total: '{{ data.order.total | float }}',
-        channel: '{{ data.order.channel | default:"web" }}',
-        summary: 'Order {{ data.order.order_number }} ({{ data.order.items | count }} lines)',
-    },
-    null,
-    2,
-);
+const templateExample = [
+    '{',
+    '  "ref": "{{ data.order.order_number }}",',
+    '  "total": "{{ data.order.total | float }}",',
+    '  "channel": "{{ data.order.channel | default:"web" }}",',
+    '  "summary": "Order {{ data.order.order_number }} ({{ data.order.items | count }} lines)"',
+    '}',
+].join('\n');
 const listValue = ['in', 'not_in'];
 
 // ---- Delivery options -------------------------------------------------

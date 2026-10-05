@@ -45,6 +45,20 @@ final class DeliveryShapingTest extends TestCase
         });
     }
 
+    public function test_a_template_keeps_the_key_order_it_was_written_in_on_every_database(): void
+    {
+        $webhook = $this->makeWebhook();
+        Template::create([
+            'organization_id' => $this->organization->id, 'webhook_id' => $webhook->id, 'event' => '*', 'mode' => 'map',
+            'definition' => ['template' => ['zz_reference_number' => '{{ id }}', 'b' => 1, 'a' => 2]],
+            'is_active' => true,
+        ]);
+
+        WebhookService::dispatch('product.created', ['product' => ['sku' => 'P']], $this->organization->id);
+
+        Http::assertSent(fn (HttpRequest $request) => array_keys(json_decode($request->body(), true)) === ['zz_reference_number', 'b', 'a']);
+    }
+
     public function test_an_event_specific_template_wins_over_the_default_one_and_fields_mode_drops_the_rest(): void
     {
         $webhook = $this->makeWebhook();

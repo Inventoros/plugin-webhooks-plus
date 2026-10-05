@@ -71,7 +71,7 @@ final class ConfigureEndpointTest extends TestCase
         $this->send($uri, ['filters' => [$good]])->assertOk();
 
         $this->assertSame(1, Filter::where('webhook_id', $webhook->id)->count());
-        $this->assertSame([['path' => 'data.order.total', 'operator' => 'gt', 'value' => 100]], Filter::where('webhook_id', $webhook->id)->value('conditions'));
+        $this->assertEquals([['path' => 'data.order.total', 'operator' => 'gt', 'value' => 100]], Filter::where('webhook_id', $webhook->id)->value('conditions'));
 
         $this->send($uri, ['filters' => [['event' => 'nope.event'] + $good]])->assertUnprocessable()->assertJsonValidationErrors('filters.0.event');
         $this->send($uri, ['filters' => [['conditions' => [['path' => 'data.x', 'operator' => 'gt', 'value' => 'ten']]] + $good]])->assertUnprocessable()->assertJsonValidationErrors('filters.0.conditions.0.value');

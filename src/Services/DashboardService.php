@@ -103,6 +103,10 @@ final class DashboardService
 
         $body = (string) $body;
 
+        if (preg_match('/^Webhook returned (\d{3})$/', $body, $match) === 1) {
+            return 'HTTP '.$match[1];
+        }
+
         return match (true) {
             Str::contains($body, ['non-public', 'not allowed', 'no resolvable host', 'did not resolve']) => 'Refused: destination is not a public address',
             Str::contains($body, ['cURL error 28', 'timed out', 'Timeout']) => 'Timed out',

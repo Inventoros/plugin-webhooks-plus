@@ -70,7 +70,7 @@ const replay = () => {
                 <p v-if="delivery.kind" class="webhooks-plus-muted" style="margin-top: 0.75rem">
                     {{ t(`kind.${delivery.kind}`) }}
                     <template v-if="delivery.replay_of">
-                        {{ t('endpoint.of', { id: '' }) }}<Link :href="fill(urls.delivery, delivery.replay_of)" class="webhooks-plus-link">#{{ delivery.replay_of }}</Link>
+                        <Link :href="fill(urls.delivery, delivery.replay_of)" class="webhooks-plus-link">{{ t('endpoint.of', { id: delivery.replay_of }) }}</Link>
                     </template>
                 </p>
             </Card>

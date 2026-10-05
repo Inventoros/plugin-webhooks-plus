@@ -38,7 +38,7 @@ final class ReplayTest extends TestCase
         $new = $this->replays()->replay($original, $this->admin);
 
         $this->assertNotSame($original->id, $new->id);
-        $this->assertSame($original->payload, $new->fresh()->payload);
+        $this->assertEquals($original->payload, $new->fresh()->payload, 'MySQL JSON columns may reorder keys');
         $this->assertSame('success', $new->fresh()->status);
         $this->assertSame('failed', $original->fresh()->status, 'the original stays as it was');
         $this->assertDatabaseHas('plg_webhooks_plus_replays', ['delivery_id' => $new->id, 'original_delivery_id' => $original->id, 'kind' => 'replay', 'requested_by' => $this->admin->id]);

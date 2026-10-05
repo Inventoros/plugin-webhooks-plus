@@ -21,7 +21,9 @@ return new class extends Migration
             $table->foreignId('webhook_id')->constrained('webhooks')->cascadeOnDelete();
             $table->string('event', 150)->default('*');
             $table->string('mode', 10)->default('fields');
-            $table->json('definition');
+            // Text, not json: MySQL's JSON type reorders object keys, and a
+            // template's key order is the order receivers see.
+            $table->longText('definition');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
