@@ -4,66 +4,37 @@ declare(strict_types=1);
 
 namespace Inventoros\Plugins\WebhooksPlus\Http\Controllers;
 
-use App\Models\User;
-use App\Services\PluginUIService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Inventoros\Plugins\WebhooksPlus\Jobs\RecordActivity;
-use Inventoros\Plugins\WebhooksPlus\Models\Activity;
 use Inventoros\Plugins\WebhooksPlus\Support\Permissions;
 use Inventoros\Plugins\WebhooksPlus\Support\Settings;
 
 final class SettingsController extends Controller
 {
-    /**
-     * Props of the settings page (register_page calls this per request, only
-     * for users who passed the page's permission check).
-     *
-     * @return array<string, mixed>
-     */
-    public static function pageProps(User $user): array
-    {
-        $organizationId = (int) $user->organization_id;
+    use Responds;
 
-        return [
-            'settings' => Settings::for($organizationId)->all(),
-            'activity' => Activity::query()
-                ->forOrganization($organizationId)
-                ->latest('id')
-                ->limit(10)
-                ->get(['id', 'type', 'message', 'created_at'])
-                ->map(fn (Activity $line) => [
-                    'id' => $line->id,
-                    'type' => $line->type,
-                    'message' => $line->message,
-                    'created_at' => $line->created_at?->toIso8601String(),
-                ])
-                ->all(),
-            'updateUrl' => route('webhooks-plus.settings.update'),
-        ];
-    }
-
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
-        abort_unless(PluginUIService::allows($user, Permissions::manage()), 403);
+        abort_unless(Permissions::allows($user, Permissions::MANAGE), 403);
 
         $validated = $request->validate([
-            'greeting' => ['required', 'string', 'max:120'],
-            'log_low_stock' => ['required', 'boolean'],
+            'retention_days' => ['required', 'integer', 'min:'.Settings::MIN_RETENTION_DAYS, 'max:'.Settings::MAX_RETENTION_DAYS],
+            'include_failed' => ['required', 'boolean'],
+            'auto_disable_after' => ['required', 'integer', 'min:0', 'max:'.Settings::MAX_AUTO_DISABLE_AFTER],
+            'notify_on_disable' => ['required', 'boolean'],
         ]);
 
-        $organizationId = (int) $user->organization_id;
-
-        Settings::for($organizationId)->put([
-            'greeting' => $validated['greeting'],
-            'log_low_stock' => (bool) $validated['log_low_stock'],
+        Settings::for((int) $user->organization_id)->put([
+            'retention_days' => (int) $validated['retention_days'],
+            'include_failed' => (bool) $validated['include_failed'],
+            'auto_disable_after' => (int) $validated['auto_disable_after'],
+            'notify_on_disable' => (bool) $validated['notify_on_disable'],
         ]);
 
-        RecordActivity::dispatch($organizationId, 'settings', 'Settings updated by '.$user->name);
-
-        return back()->with('success', __('webhooks-plus::messages.saved'));
+        return $this->done($request, __('webhooks-plus::messages.saved'));
     }
 }

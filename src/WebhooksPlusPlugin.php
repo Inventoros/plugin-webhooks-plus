@@ -7,11 +7,14 @@ namespace Inventoros\Plugins\WebhooksPlus;
 use Illuminate\Console\Application as Artisan;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
-use Inventoros\Plugins\WebhooksPlus\Console\PruneActivityCommand;
+use Inventoros\Plugins\WebhooksPlus\Console\PruneCommand;
+use Inventoros\Plugins\WebhooksPlus\Delivery\DeliveryHooks;
+use Inventoros\Plugins\WebhooksPlus\Delivery\EndpointState;
+use Inventoros\Plugins\WebhooksPlus\Http\Controllers\DeliveriesController;
+use Inventoros\Plugins\WebhooksPlus\Http\Controllers\EndpointsController;
+use Inventoros\Plugins\WebhooksPlus\Http\Controllers\PagesController;
 use Inventoros\Plugins\WebhooksPlus\Http\Controllers\SettingsController;
-use Inventoros\Plugins\WebhooksPlus\Jobs\RecordActivity;
 use Inventoros\Plugins\WebhooksPlus\Support\Permissions;
-use Inventoros\Plugins\WebhooksPlus\Support\Settings;
 
 /**
  * Everything the plugin registers with Inventoros, in one place.
@@ -19,10 +22,21 @@ use Inventoros\Plugins\WebhooksPlus\Support\Settings;
  * Called once per application by the closure Plugin.php returns. Nothing here
  * may query the database at registration time: this runs on every request,
  * and before the installer has created any tables.
+ *
+ * Core owns /webhooks and the webhooks.* and webhook-deliveries.* route
+ * names (Settings > Webhooks); every URI and route name here starts with
+ * webhooks-plus.
+ *
+ * Hooks this plugin fires (for other plugins):
+ *   webhooks_plus_endpoint_disabled ($webhook, $reason)
+ * Outbound webhook event it adds (register_webhook_event):
+ *   webhooks-plus.endpoint_disabled
  */
 final class WebhooksPlusPlugin
 {
     public const SLUG = 'webhooks-plus';
+
+    public const ROUTE = 'webhooks-plus';
 
     /**
      * @param  array<string, mixed>  $manifest
@@ -37,27 +51,23 @@ final class WebhooksPlusPlugin
     {
         $this->registerTranslations();
         $this->registerPermissions();
+        $this->registerDelivery();
         $this->registerRoutes();
         $this->registerPages();
         $this->registerNavigation();
-        $this->registerHooks();
         $this->registerCommands();
         $this->registerSchedule();
     }
 
     /**
-     * Server-side strings (flash messages, page titles) live in
-     * lang/{locale}/messages.php and are read as __('webhooks-plus::messages.key').
+     * Server strings live in lang/{locale}/messages.php:
+     * __('webhooks-plus::messages.key').
      */
     private function registerTranslations(): void
     {
         app('translator')->addNamespace(self::SLUG, $this->path.'/lang');
     }
 
-    /**
-     * Plugin permissions, when the running Inventoros can register them.
-     * Older cores fall back to an existing core permission (see Permissions).
-     */
     private function registerPermissions(): void
     {
         if (! Permissions::canRegister()) {
@@ -70,57 +80,74 @@ final class WebhooksPlusPlugin
     }
 
     /**
-     * Write routes. Reads are plugin pages (register_page); writes are plain
-     * Laravel routes in the `web` group, so they get the session, CSRF,
-     * two-factor and locale middleware like every core form. They live under
-     * /webhooks-plus/actions so they never share a URI with a plugin page (a page
-     * whose URI is already routed, for any method, is skipped by core).
+     * Core's delivery hooks (Inventoros#253). On older cores they never
+     * fire, and the configuration page says so.
+     */
+    private function registerDelivery(): void
+    {
+        DeliveryHooks::register();
+
+        if (function_exists('register_webhook_event')) {
+            register_webhook_event(EndpointState::DISABLED_EVENT, 'When Webhooks+ pauses an endpoint after repeated failed deliveries', 'Webhooks+');
+        }
+    }
+
+    /**
+     * Write routes in the `web` group (session, CSRF, two-factor, locale)
+     * under /webhooks-plus/actions, so they never share a URI with a page.
+     * Each action checks its own permission and organization.
      */
     private function registerRoutes(): void
     {
-        Route::middleware(['web', 'auth'])
-            ->prefix(self::SLUG.'/actions')
-            ->name(self::SLUG.'.')
+        Route::middleware(['web', 'auth', 'throttle:120,1'])
+            ->prefix(self::ROUTE.'/actions')
+            ->name(self::ROUTE.'.actions.')
             ->group(function (): void {
-                Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+                Route::post('endpoints/{webhook}/options', [EndpointsController::class, 'options'])->whereNumber('webhook')->name('options');
+                Route::post('endpoints/{webhook}/headers', [EndpointsController::class, 'headers'])->whereNumber('webhook')->name('headers');
+                Route::post('endpoints/{webhook}/filters', [EndpointsController::class, 'filters'])->whereNumber('webhook')->name('filters');
+                Route::post('endpoints/{webhook}/templates', [EndpointsController::class, 'templates'])->whereNumber('webhook')->name('templates');
+                Route::post('endpoints/{webhook}/preview', [EndpointsController::class, 'preview'])->whereNumber('webhook')->name('preview');
+                Route::post('endpoints/{webhook}/pause', [EndpointsController::class, 'pause'])->whereNumber('webhook')->name('pause');
+                Route::post('endpoints/{webhook}/resume', [EndpointsController::class, 'resume'])->whereNumber('webhook')->name('resume');
+                Route::post('endpoints/{webhook}/test', [DeliveriesController::class, 'test'])->whereNumber('webhook')->name('test');
+                Route::post('endpoints/{webhook}/replay-failed', [DeliveriesController::class, 'replayFailed'])->whereNumber('webhook')->name('replay-failed');
+                Route::post('deliveries/{delivery}/replay', [DeliveriesController::class, 'replay'])->whereNumber('delivery')->name('replay');
+                Route::post('settings', [SettingsController::class, 'update'])->name('settings');
             });
     }
 
     private function registerPages(): void
     {
-        register_page(self::SLUG.'.settings', 'Plugin::'.self::SLUG.'/Settings', [
-            'uri' => self::SLUG.'/settings',
-            'title' => 'Webhooks+',
-            'permission' => Permissions::manage(),
-            'props' => fn ($request, $user) => SettingsController::pageProps($user),
-        ]);
+        $viewers = Permissions::any(Permissions::all());
+        $managers = Permissions::any([Permissions::MANAGE]);
+
+        $pages = [
+            'dashboard' => ['Dashboard', '', 'Webhooks+', $viewers, fn ($request, $user) => PagesController::dashboard($request, $user)],
+            'endpoint' => ['Endpoint', '/endpoints/{webhook}', 'Webhook endpoint', $viewers, fn ($request, $user) => PagesController::endpoint($request, $user)],
+            'configure' => ['Configure', '/endpoints/{webhook}/configure', 'Configure endpoint', $managers, fn ($request, $user) => PagesController::configure($request, $user)],
+            'delivery' => ['Delivery', '/deliveries/{delivery}', 'Webhook delivery', $viewers, fn ($request, $user) => PagesController::delivery($request, $user)],
+            'settings' => ['Settings', '/settings', 'Webhooks+ settings', $managers, fn ($request, $user) => PagesController::settings($user)],
+        ];
+
+        foreach ($pages as $name => [$component, $uri, $title, $permission, $props]) {
+            register_page(self::ROUTE.'.'.$name, 'Plugin::'.self::SLUG.'/'.$component, [
+                'uri' => self::ROUTE.$uri,
+                'title' => $title,
+                'permission' => $permission,
+                'props' => $props,
+            ]);
+        }
     }
 
     private function registerNavigation(): void
     {
         register_menu_item([
             'label' => 'Webhooks+',
-            'route' => self::SLUG.'.settings',
-            'permission' => Permissions::manage(),
-            'position' => 900,
+            'route' => self::ROUTE.'.dashboard',
+            'permission' => Permissions::any(Permissions::all()),
+            'position' => 905,
         ]);
-    }
-
-    /**
-     * React to core events. The work itself is queued: a hook runs inside the
-     * request (or job) that fired it and must stay cheap.
-     */
-    private function registerHooks(): void
-    {
-        add_action('low_stock_alert', static function ($product): void {
-            $organizationId = (int) $product->organization_id;
-
-            if (! Settings::for($organizationId)->get('log_low_stock')) {
-                return;
-            }
-
-            RecordActivity::dispatch($organizationId, 'low_stock', (string) $product->sku);
-        });
     }
 
     private function registerCommands(): void
@@ -139,19 +166,19 @@ final class WebhooksPlusPlugin
      */
     public static function commands(): array
     {
-        return [PruneActivityCommand::class];
+        return [PruneCommand::class];
     }
 
     /**
-     * Scheduled work runs from the core scheduler (cron on cPanel, the
-     * scheduler container in Docker). The Schedule is only built in console
-     * processes, so this costs nothing on web requests.
+     * Nightly retention, from the core scheduler (cron on cPanel, the
+     * scheduler container in Docker). After core's own webhooks:prune
+     * (03:30).
      */
     private function registerSchedule(): void
     {
         $define = static function (Schedule $schedule): void {
-            $schedule->command('webhooks-plus:prune-activity')
-                ->dailyAt('04:10')
+            $schedule->command('webhooks-plus:prune')
+                ->dailyAt('03:50')
                 ->withoutOverlapping();
         };
 
