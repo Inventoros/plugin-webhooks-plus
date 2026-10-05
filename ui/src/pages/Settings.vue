@@ -1,5 +1,5 @@
 <script setup>
-// The plugin's settings page, rendered by register_page('starter.settings').
+// The plugin's settings page, rendered by register_page('webhooks-plus.settings').
 // Layout, building blocks and Inertia come from the app (window.Inventoros),
 // so the page looks and behaves like a core page and shares its state.
 import { computed } from 'vue';
@@ -17,7 +17,7 @@ const { PageHeader, Card, Button } = ui;
 const Input = ui.Input ?? null;
 
 const props = defineProps({
-    title: { type: String, default: 'Starter' },
+    title: { type: String, default: 'Webhooks+' },
     settings: { type: Object, required: true },
     activity: { type: Array, default: () => [] },
     updateUrl: { type: String, required: true },
@@ -39,40 +39,40 @@ const hasActivity = computed(() => props.activity.length > 0);
 <template>
     <Head :title="title" />
     <AppLayout>
-        <div class="starter-page">
+        <div class="webhooks-plus-page">
             <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
 
-            <p class="starter-greeting">{{ settings.greeting }}</p>
+            <p class="webhooks-plus-greeting">{{ settings.greeting }}</p>
 
             <Card>
-                <form class="starter-form" @submit.prevent="submit">
-                    <div class="starter-field">
-                        <label for="starter-greeting" class="starter-label">{{ t('settings.greeting') }}</label>
+                <form class="webhooks-plus-form" @submit.prevent="submit">
+                    <div class="webhooks-plus-field">
+                        <label for="webhooks-plus-greeting" class="webhooks-plus-label">{{ t('settings.greeting') }}</label>
                         <component
                             :is="Input"
                             v-if="Input"
-                            id="starter-greeting"
+                            id="webhooks-plus-greeting"
                             v-model="form.greeting"
                             :invalid="Boolean(form.errors.greeting)"
                             maxlength="120"
                         />
                         <input
                             v-else
-                            id="starter-greeting"
+                            id="webhooks-plus-greeting"
                             v-model="form.greeting"
-                            class="starter-input"
+                            class="webhooks-plus-input"
                             type="text"
                             maxlength="120"
                         />
-                        <p class="starter-help">{{ t('settings.greetingHelp') }}</p>
-                        <p v-if="form.errors.greeting" class="starter-error">{{ form.errors.greeting }}</p>
+                        <p class="webhooks-plus-help">{{ t('settings.greetingHelp') }}</p>
+                        <p v-if="form.errors.greeting" class="webhooks-plus-error">{{ form.errors.greeting }}</p>
                     </div>
 
-                    <div class="starter-field starter-check">
-                        <input id="starter-log-low-stock" v-model="form.log_low_stock" type="checkbox" />
+                    <div class="webhooks-plus-field webhooks-plus-check">
+                        <input id="webhooks-plus-log-low-stock" v-model="form.log_low_stock" type="checkbox" />
                         <div>
-                            <label for="starter-log-low-stock" class="starter-label">{{ t('settings.logLowStock') }}</label>
-                            <p class="starter-help">{{ t('settings.logLowStockHelp') }}</p>
+                            <label for="webhooks-plus-log-low-stock" class="webhooks-plus-label">{{ t('settings.logLowStock') }}</label>
+                            <p class="webhooks-plus-help">{{ t('settings.logLowStockHelp') }}</p>
                         </div>
                     </div>
 
@@ -84,16 +84,16 @@ const hasActivity = computed(() => props.activity.length > 0);
                 </form>
             </Card>
 
-            <Card class="starter-activity">
-                <h2 class="starter-heading">{{ t('settings.activity') }}</h2>
-                <ul v-if="hasActivity" class="starter-list">
+            <Card class="webhooks-plus-activity">
+                <h2 class="webhooks-plus-heading">{{ t('settings.activity') }}</h2>
+                <ul v-if="hasActivity" class="webhooks-plus-list">
                     <li v-for="line in activity" :key="line.id">
-                        <span class="starter-type">{{ line.type }}</span>
+                        <span class="webhooks-plus-type">{{ line.type }}</span>
                         <span>{{ line.message }}</span>
-                        <time :datetime="line.created_at" class="starter-help">{{ formatDate(line.created_at) }}</time>
+                        <time :datetime="line.created_at" class="webhooks-plus-help">{{ formatDate(line.created_at) }}</time>
                     </li>
                 </ul>
-                <p v-else class="starter-help">{{ t('settings.noActivity') }}</p>
+                <p v-else class="webhooks-plus-help">{{ t('settings.noActivity') }}</p>
             </Card>
         </div>
     </AppLayout>
@@ -102,36 +102,36 @@ const hasActivity = computed(() => props.activity.length > 0);
 <style scoped>
 /* The app's Tailwind build does not scan plugins: style with the design
    tokens (HSL triplets that follow the light and dark theme). */
-.starter-page {
+.webhooks-plus-page {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
 }
-.starter-greeting {
+.webhooks-plus-greeting {
     color: hsl(var(--text-secondary));
 }
-.starter-form {
+.webhooks-plus-form {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     max-width: 36rem;
 }
-.starter-field {
+.webhooks-plus-field {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
 }
-.starter-check {
+.webhooks-plus-check {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
 }
-.starter-label {
+.webhooks-plus-label {
     font-size: 0.875rem;
     font-weight: 500;
     color: hsl(var(--text-primary));
 }
-.starter-input {
+.webhooks-plus-input {
     border: 1px solid hsl(var(--border-subtle));
     background: hsl(var(--surface-canvas));
     color: hsl(var(--text-primary));
@@ -139,38 +139,38 @@ const hasActivity = computed(() => props.activity.length > 0);
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
 }
-.starter-input:focus {
+.webhooks-plus-input:focus {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 1px;
 }
-.starter-help {
+.webhooks-plus-help {
     font-size: 0.75rem;
     color: hsl(var(--text-tertiary));
 }
-.starter-error {
+.webhooks-plus-error {
     font-size: 0.75rem;
     color: hsl(var(--status-danger));
 }
-.starter-heading {
+.webhooks-plus-heading {
     font-size: 0.875rem;
     font-weight: 600;
     color: hsl(var(--text-primary));
     margin-bottom: 0.75rem;
 }
-.starter-list {
+.webhooks-plus-list {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     font-size: 0.875rem;
     color: hsl(var(--text-primary));
 }
-.starter-list li {
+.webhooks-plus-list li {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: baseline;
 }
-.starter-type {
+.webhooks-plus-type {
     font-size: 0.75rem;
     padding: 0 0.375rem;
     border-radius: 0.25rem;
