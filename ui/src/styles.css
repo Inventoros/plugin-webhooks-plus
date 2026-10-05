@@ -1,0 +1,500 @@
+/*
+ * Webhooks+. The app's Tailwind build does not scan plugins, so the
+ * pages are styled here with the design tokens (HSL triplets that follow the
+ * light and dark theme). Every class carries the webhooks-plus- prefix.
+ */
+.webhooks-plus-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: hsl(var(--text-primary));
+}
+.webhooks-plus-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+.webhooks-plus-toolbar--end {
+    justify-content: flex-end;
+}
+.webhooks-plus-section-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+.webhooks-plus-muted {
+    color: hsl(var(--text-secondary));
+    font-size: 0.875rem;
+}
+.webhooks-plus-faint {
+    color: hsl(var(--text-tertiary));
+    font-size: 0.75rem;
+}
+.webhooks-plus-empty {
+    padding: 1.25rem;
+    color: hsl(var(--text-tertiary));
+    font-size: 0.875rem;
+}
+.webhooks-plus-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+.webhooks-plus-tiles {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+.webhooks-plus-task {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.75rem;
+    background: hsl(var(--surface-raised));
+}
+.webhooks-plus-task-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: baseline;
+}
+.webhooks-plus-task-title {
+    font-weight: 600;
+}
+.webhooks-plus-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.8125rem;
+    color: hsl(var(--text-secondary));
+}
+.webhooks-plus-overdue {
+    color: hsl(var(--status-danger));
+    font-weight: 600;
+}
+.webhooks-plus-table-wrap {
+    overflow-x: auto;
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.75rem;
+    background: hsl(var(--surface-raised));
+}
+.webhooks-plus-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.webhooks-plus-table th,
+.webhooks-plus-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid hsl(var(--border-subtle));
+    text-align: left;
+    vertical-align: middle;
+}
+.webhooks-plus-table th {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: hsl(var(--text-tertiary));
+    font-weight: 600;
+    white-space: nowrap;
+}
+.webhooks-plus-table tr:last-child td {
+    border-bottom: 0;
+}
+.webhooks-plus-num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.webhooks-plus-nowrap {
+    white-space: nowrap;
+}
+.webhooks-plus-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+.webhooks-plus-product {
+    min-width: 11rem;
+}
+.webhooks-plus-over {
+    color: hsl(var(--status-success));
+    font-weight: 600;
+}
+.webhooks-plus-under {
+    color: hsl(var(--status-danger));
+    font-weight: 600;
+}
+.webhooks-plus-zero {
+    color: hsl(var(--text-tertiary));
+}
+.webhooks-plus-row-active td {
+    background: hsl(var(--surface-sunken));
+}
+.webhooks-plus-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 44rem;
+}
+.webhooks-plus-form-row {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+.webhooks-plus-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+.webhooks-plus-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+.webhooks-plus-help {
+    font-size: 0.75rem;
+    color: hsl(var(--text-tertiary));
+}
+.webhooks-plus-error {
+    font-size: 0.75rem;
+    color: hsl(var(--status-danger));
+}
+.webhooks-plus-input,
+.webhooks-plus-select {
+    height: 2.25rem;
+    border: 1px solid hsl(var(--border-subtle));
+    background: hsl(var(--surface-canvas));
+    color: hsl(var(--text-primary));
+    border-radius: 0.375rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    min-width: 0;
+}
+.webhooks-plus-input:focus,
+.webhooks-plus-select:focus {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+}
+.webhooks-plus-input--qty {
+    width: 7rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.webhooks-plus-input--scan {
+    height: 3rem;
+    font-size: 1.125rem;
+    width: 100%;
+}
+.webhooks-plus-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+.webhooks-plus-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: hsl(var(--surface-sunken));
+}
+.webhooks-plus-segmented label {
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+.webhooks-plus-segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.webhooks-plus-segmented label:has(input:checked) {
+    background: hsl(var(--surface-raised));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    font-weight: 600;
+}
+.webhooks-plus-segmented label:has(input:focus-visible) {
+    outline: 2px solid hsl(var(--ring));
+}
+.webhooks-plus-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+.webhooks-plus-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid hsl(var(--border-subtle));
+    background: hsl(var(--surface-overlay));
+    font-size: 0.8125rem;
+}
+.webhooks-plus-chip button {
+    border: 0;
+    background: none;
+    color: hsl(var(--text-tertiary));
+    cursor: pointer;
+    padding: 0 0.25rem;
+    font-size: 1rem;
+    line-height: 1;
+}
+.webhooks-plus-suggestions {
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.5rem;
+    background: hsl(var(--surface-raised));
+    max-height: 14rem;
+    overflow-y: auto;
+}
+.webhooks-plus-suggestions button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: none;
+    color: hsl(var(--text-primary));
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.webhooks-plus-suggestions button:hover,
+.webhooks-plus-suggestions button:focus {
+    background: hsl(var(--surface-sunken));
+    outline: none;
+}
+.webhooks-plus-notice {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    border: 1px solid hsl(var(--border-subtle));
+    background: hsl(var(--surface-sunken));
+}
+.webhooks-plus-notice--warning {
+    border-color: hsl(var(--status-warning) / 0.4);
+    background: hsl(var(--status-warning) / 0.1);
+}
+.webhooks-plus-notice--danger {
+    border-color: hsl(var(--status-danger) / 0.4);
+    background: hsl(var(--status-danger) / 0.08);
+}
+.webhooks-plus-notice--success {
+    border-color: hsl(var(--status-success) / 0.4);
+    background: hsl(var(--status-success) / 0.08);
+}
+.webhooks-plus-progress {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: hsl(var(--surface-sunken));
+    overflow: hidden;
+}
+.webhooks-plus-progress > span {
+    display: block;
+    height: 100%;
+    background: hsl(var(--status-success));
+}
+.webhooks-plus-scanbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.75rem;
+    background: hsl(var(--surface-raised));
+}
+.webhooks-plus-feedback {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.webhooks-plus-feedback--ok {
+    color: hsl(var(--status-success));
+}
+.webhooks-plus-feedback--error {
+    color: hsl(var(--status-danger));
+}
+.webhooks-plus-rounds {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.75rem;
+    color: hsl(var(--text-secondary));
+}
+.webhooks-plus-inline-form {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.webhooks-plus-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .webhooks-plus-hide-sm {
+        display: none;
+    }
+    .webhooks-plus-input--qty {
+        width: 5rem;
+    }
+    .webhooks-plus-table th,
+    .webhooks-plus-table td {
+        padding: 0.5rem;
+    }
+}
+
+/* Count sheet */
+.webhooks-plus-sheet {
+    background: #fff;
+    color: #111;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid hsl(var(--border-subtle));
+}
+.webhooks-plus-sheet h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.webhooks-plus-sheet-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.8125rem;
+    margin: 0.5rem 0 1rem;
+}
+.webhooks-plus-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+.webhooks-plus-sheet th,
+.webhooks-plus-sheet td {
+    border: 1px solid #999;
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+}
+.webhooks-plus-sheet th {
+    background: #eee;
+}
+.webhooks-plus-sheet .webhooks-plus-box {
+    min-width: 6rem;
+    height: 1.75rem;
+}
+.webhooks-plus-sheet-sign {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    font-size: 0.8125rem;
+}
+.webhooks-plus-sheet-sign span {
+    flex: 1;
+    border-top: 1px solid #111;
+    padding-top: 0.25rem;
+}
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .webhooks-plus-sheet,
+    .webhooks-plus-sheet * {
+        visibility: visible;
+    }
+    .webhooks-plus-sheet {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        border: 0;
+        padding: 0;
+    }
+    .webhooks-plus-noprint {
+        display: none !important;
+    }
+}
+
+/* Webhooks+ additions */
+.webhooks-plus-pre {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    max-height: 28rem;
+    overflow: auto;
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.5rem;
+    background: hsl(var(--surface-sunken));
+    color: hsl(var(--text-primary));
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.webhooks-plus-textarea {
+    width: 100%;
+    min-height: 12rem;
+    border: 1px solid hsl(var(--border-subtle));
+    background: hsl(var(--surface-canvas));
+    color: hsl(var(--text-primary));
+    border-radius: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+}
+.webhooks-plus-textarea:focus {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+}
+.webhooks-plus-rate {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.webhooks-plus-rate--good {
+    color: hsl(var(--status-success));
+}
+.webhooks-plus-rate--warn {
+    color: hsl(var(--status-warning));
+}
+.webhooks-plus-rate--bad {
+    color: hsl(var(--status-danger));
+}
+.webhooks-plus-condition {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: minmax(10rem, 2fr) minmax(7rem, 1fr) minmax(8rem, 2fr) auto;
+    align-items: center;
+}
+.webhooks-plus-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid hsl(var(--border-subtle));
+    border-radius: 0.75rem;
+    background: hsl(var(--surface-raised));
+}
+.webhooks-plus-split {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+.webhooks-plus-link {
+    color: hsl(var(--accent));
+    text-decoration: none;
+    font-weight: 500;
+}
+.webhooks-plus-link:hover,
+.webhooks-plus-link:focus-visible {
+    text-decoration: underline;
+}
+@media (max-width: 640px) {
+    .webhooks-plus-condition {
+        grid-template-columns: 1fr;
+    }
+}

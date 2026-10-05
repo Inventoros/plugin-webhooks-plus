@@ -1,180 +1,68 @@
 <script setup>
-// The plugin's settings page, rendered by register_page('webhooks-plus.settings').
-// Layout, building blocks and Inertia come from the app (window.Inventoros),
-// so the page looks and behaves like a core page and shares its state.
-import { computed } from 'vue';
+// Organization-wide Webhooks+ settings: delivery log retention and the
+// auto-disable circuit breaker.
 import { t } from '../i18n.js';
 
 const {
     layouts: { AppLayout },
-    ui,
+    ui: { PageHeader, Card, Button },
     Inertia: { Head, useForm },
 } = window.Inventoros;
 
-const { PageHeader, Card, Button } = ui;
-// Newer cores share their form input; older ones get a native input styled
-// with the same design tokens.
-const Input = ui.Input ?? null;
-
 const props = defineProps({
-    title: { type: String, default: 'Webhooks+' },
+    title: { type: String, default: 'Webhooks+ settings' },
     settings: { type: Object, required: true },
-    activity: { type: Array, default: () => [] },
-    updateUrl: { type: String, required: true },
+    bounds: { type: Object, required: true },
+    urls: { type: Object, required: true },
 });
 
 const form = useForm({
-    greeting: props.settings.greeting ?? '',
-    log_low_stock: Boolean(props.settings.log_low_stock),
+    retention_days: props.settings.retention_days,
+    include_failed: Boolean(props.settings.include_failed),
+    auto_disable_after: props.settings.auto_disable_after,
+    notify_on_disable: Boolean(props.settings.notify_on_disable),
 });
-
-const submit = () => form.put(props.updateUrl, { preserveScroll: true });
-
-const formatDate = (iso) =>
-    iso ? new Date(iso).toLocaleString(document.documentElement.lang || undefined) : '';
-
-const hasActivity = computed(() => props.activity.length > 0);
+const save = () => form.post(props.urls.update, { preserveScroll: true });
 </script>
 
 <template>
     <Head :title="title" />
     <AppLayout>
         <div class="webhooks-plus-page">
-            <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
-
-            <p class="webhooks-plus-greeting">{{ settings.greeting }}</p>
+            <PageHeader :title="t('settings.title')" :description="t('settings.description')">
+                <template #actions>
+                    <Button as="Link" :href="urls.back" variant="secondary">{{ t('common.back') }}</Button>
+                </template>
+            </PageHeader>
 
             <Card>
-                <form class="webhooks-plus-form" @submit.prevent="submit">
+                <form class="webhooks-plus-form" @submit.prevent="save">
+                    <h2 class="webhooks-plus-section-title">{{ t('settings.retention') }}</h2>
                     <div class="webhooks-plus-field">
-                        <label for="webhooks-plus-greeting" class="webhooks-plus-label">{{ t('settings.greeting') }}</label>
-                        <component
-                            :is="Input"
-                            v-if="Input"
-                            id="webhooks-plus-greeting"
-                            v-model="form.greeting"
-                            :invalid="Boolean(form.errors.greeting)"
-                            maxlength="120"
-                        />
-                        <input
-                            v-else
-                            id="webhooks-plus-greeting"
-                            v-model="form.greeting"
-                            class="webhooks-plus-input"
-                            type="text"
-                            maxlength="120"
-                        />
-                        <p class="webhooks-plus-help">{{ t('settings.greetingHelp') }}</p>
-                        <p v-if="form.errors.greeting" class="webhooks-plus-error">{{ form.errors.greeting }}</p>
+                        <label for="whp-retention" class="webhooks-plus-label">{{ t('settings.retentionDays') }}</label>
+                        <input id="whp-retention" v-model.number="form.retention_days" class="webhooks-plus-input" type="number" :min="bounds.retention[0]" :max="bounds.retention[1]" required style="max-width: 10rem" />
+                        <p class="webhooks-plus-help">{{ t('settings.retentionHelp') }}</p>
                     </div>
+                    <label class="webhooks-plus-check">
+                        <input v-model="form.include_failed" type="checkbox" />
+                        <span>{{ t('settings.includeFailed') }}</span>
+                    </label>
 
-                    <div class="webhooks-plus-field webhooks-plus-check">
-                        <input id="webhooks-plus-log-low-stock" v-model="form.log_low_stock" type="checkbox" />
-                        <div>
-                            <label for="webhooks-plus-log-low-stock" class="webhooks-plus-label">{{ t('settings.logLowStock') }}</label>
-                            <p class="webhooks-plus-help">{{ t('settings.logLowStockHelp') }}</p>
-                        </div>
+                    <h2 class="webhooks-plus-section-title" style="margin-top: 0.5rem">{{ t('settings.autoDisable') }}</h2>
+                    <div class="webhooks-plus-field">
+                        <label for="whp-auto" class="webhooks-plus-label">{{ t('settings.autoDisableAfter') }}</label>
+                        <input id="whp-auto" v-model.number="form.auto_disable_after" class="webhooks-plus-input" type="number" :min="bounds.autoDisable[0]" :max="bounds.autoDisable[1]" required style="max-width: 10rem" />
+                        <p class="webhooks-plus-help">{{ t('settings.autoDisableHelp') }}</p>
                     </div>
+                    <label class="webhooks-plus-check">
+                        <input v-model="form.notify_on_disable" type="checkbox" />
+                        <span>{{ t('settings.notify') }}</span>
+                    </label>
 
-                    <div>
-                        <Button type="submit" :disabled="form.processing">
-                            {{ form.processing ? t('settings.saving') : t('settings.save') }}
-                        </Button>
-                    </div>
+                    <p v-for="(message, field) in form.errors" :key="field" class="webhooks-plus-error">{{ message }}</p>
+                    <div><Button type="submit" :disabled="form.processing">{{ t('common.save') }}</Button></div>
                 </form>
-            </Card>
-
-            <Card class="webhooks-plus-activity">
-                <h2 class="webhooks-plus-heading">{{ t('settings.activity') }}</h2>
-                <ul v-if="hasActivity" class="webhooks-plus-list">
-                    <li v-for="line in activity" :key="line.id">
-                        <span class="webhooks-plus-type">{{ line.type }}</span>
-                        <span>{{ line.message }}</span>
-                        <time :datetime="line.created_at" class="webhooks-plus-help">{{ formatDate(line.created_at) }}</time>
-                    </li>
-                </ul>
-                <p v-else class="webhooks-plus-help">{{ t('settings.noActivity') }}</p>
             </Card>
         </div>
     </AppLayout>
 </template>
-
-<style scoped>
-/* The app's Tailwind build does not scan plugins: style with the design
-   tokens (HSL triplets that follow the light and dark theme). */
-.webhooks-plus-page {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-.webhooks-plus-greeting {
-    color: hsl(var(--text-secondary));
-}
-.webhooks-plus-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    max-width: 36rem;
-}
-.webhooks-plus-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-}
-.webhooks-plus-check {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.75rem;
-}
-.webhooks-plus-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: hsl(var(--text-primary));
-}
-.webhooks-plus-input {
-    border: 1px solid hsl(var(--border-subtle));
-    background: hsl(var(--surface-canvas));
-    color: hsl(var(--text-primary));
-    border-radius: 0.375rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-}
-.webhooks-plus-input:focus {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 1px;
-}
-.webhooks-plus-help {
-    font-size: 0.75rem;
-    color: hsl(var(--text-tertiary));
-}
-.webhooks-plus-error {
-    font-size: 0.75rem;
-    color: hsl(var(--status-danger));
-}
-.webhooks-plus-heading {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: hsl(var(--text-primary));
-    margin-bottom: 0.75rem;
-}
-.webhooks-plus-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    color: hsl(var(--text-primary));
-}
-.webhooks-plus-list li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: baseline;
-}
-.webhooks-plus-type {
-    font-size: 0.75rem;
-    padding: 0 0.375rem;
-    border-radius: 0.25rem;
-    background: hsl(var(--accent-soft));
-    color: hsl(var(--text-secondary));
-}
-</style>
