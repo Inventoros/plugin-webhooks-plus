@@ -27,22 +27,22 @@ final class TenantIsolationTest extends TestCase
         $theirs = $this->makeWebhook($other);
         $theirDelivery = $this->makeDelivery($theirs);
 
-        foreach (["/webhooks-plus/endpoints/{$theirs->id}", "/webhooks-plus/endpoints/{$theirs->id}/configure", "/webhooks-plus/deliveries/{$theirDelivery->id}"] as $uri) {
+        foreach (["/p/webhooks-plus/endpoints/{$theirs->id}", "/p/webhooks-plus/endpoints/{$theirs->id}/configure", "/p/webhooks-plus/deliveries/{$theirDelivery->id}"] as $uri) {
             $this->app['auth']->forgetGuards();
             $this->actingAs($this->admin)->get($uri)->assertNotFound();
         }
 
         foreach ([
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/options" => ['signature_v2' => true],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/headers" => ['headers' => [['name' => 'Authorization', 'value' => 'x']]],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/filters" => ['filters' => []],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/templates" => ['templates' => []],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/preview" => ['event' => 'product.created'],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/pause" => [],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/resume" => [],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/test" => ['event' => 'product.created'],
-            "/webhooks-plus/actions/endpoints/{$theirs->id}/replay-failed" => ['hours' => 24],
-            "/webhooks-plus/actions/deliveries/{$theirDelivery->id}/replay" => [],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/options" => ['signature_v2' => true],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/headers" => ['headers' => [['name' => 'Authorization', 'value' => 'x']]],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/filters" => ['filters' => []],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/templates" => ['templates' => []],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/preview" => ['event' => 'product.created'],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/pause" => [],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/resume" => [],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/test" => ['event' => 'product.created'],
+            "/p/webhooks-plus/actions/endpoints/{$theirs->id}/replay-failed" => ['hours' => 24],
+            "/p/webhooks-plus/actions/deliveries/{$theirDelivery->id}/replay" => [],
         ] as $uri => $data) {
             $this->app['auth']->forgetGuards();
             $this->actingAs($this->admin)->postJson($uri, $data)->assertNotFound();
@@ -54,7 +54,7 @@ final class TenantIsolationTest extends TestCase
         Http::assertNothingSent();
 
         // Their own admin is fine.
-        $this->page($theirAdmin, "/webhooks-plus/endpoints/{$theirs->id}");
+        $this->page($theirAdmin, "/p/webhooks-plus/endpoints/{$theirs->id}");
     }
 
     public function test_the_dashboard_lists_only_the_organizations_own_endpoints(): void
@@ -63,7 +63,7 @@ final class TenantIsolationTest extends TestCase
         $other = $this->makeOrganization('Globex');
         $this->makeDelivery($this->makeWebhook($other), 'failed');
 
-        $ids = collect($this->page($this->admin, '/webhooks-plus')['props']['endpoints'])->pluck('id')->all();
+        $ids = collect($this->page($this->admin, '/p/webhooks-plus')['props']['endpoints'])->pluck('id')->all();
 
         $this->assertSame([$mine->id], $ids);
     }
@@ -75,7 +75,7 @@ final class TenantIsolationTest extends TestCase
         $theirDelivery = $this->makeDelivery($this->makeWebhook($other));
 
         $this->actingAs($this->admin)
-            ->postJson("/webhooks-plus/actions/endpoints/{$mine->id}/preview", ['event' => 'product.created', 'delivery_id' => $theirDelivery->id])
+            ->postJson("/p/webhooks-plus/actions/endpoints/{$mine->id}/preview", ['event' => 'product.created', 'delivery_id' => $theirDelivery->id])
             ->assertNotFound();
     }
 

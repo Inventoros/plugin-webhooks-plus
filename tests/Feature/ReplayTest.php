@@ -157,17 +157,17 @@ final class ReplayTest extends TestCase
         $original = $this->makeDelivery($webhook, 'failed');
 
         $this->actingAs($this->admin)
-            ->post(route('webhooks-plus.actions.replay', $original->id))
+            ->post(route('plg.webhooks-plus.actions.replay', $original->id))
             ->assertRedirect()
             ->assertSessionHas('success');
 
         $this->actingAs($this->admin)
-            ->postJson(route('webhooks-plus.actions.replay-failed', $webhook->id), ['hours' => 24])
+            ->postJson(route('plg.webhooks-plus.actions.replay-failed', $webhook->id), ['hours' => 24])
             ->assertOk()
             ->assertJson(['queued' => 0, 'skipped' => 1]);
 
         $this->actingAs($this->admin)
-            ->postJson(route('webhooks-plus.actions.replay-failed', $webhook->id), ['hours' => 5])
+            ->postJson(route('plg.webhooks-plus.actions.replay-failed', $webhook->id), ['hours' => 5])
             ->assertUnprocessable();
     }
 }

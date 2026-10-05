@@ -77,7 +77,7 @@ final class DestinationSafetyTest extends TestCase
         $webhook = $this->webhookAt($url);
 
         $this->actingAs($this->admin)
-            ->post(route('webhooks-plus.actions.test', $webhook->id), ['event' => 'product.created'])
+            ->post(route('plg.webhooks-plus.actions.test', $webhook->id), ['event' => 'product.created'])
             ->assertSessionHas('error');
 
         $this->assertSame(0, WebhookDelivery::count());

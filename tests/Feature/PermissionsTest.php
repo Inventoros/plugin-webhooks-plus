@@ -47,17 +47,17 @@ final class PermissionsTest extends TestCase
     private function actions(int $webhook, int $delivery): array
     {
         return [
-            'options' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/options", ['signature_v2' => true]],
-            'headers' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/headers", ['headers' => []]],
-            'filters' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/filters", ['filters' => []]],
-            'templates' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/templates", ['templates' => []]],
-            'preview' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/preview", ['event' => 'product.created']],
-            'pause' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/pause", []],
-            'resume' => ['manage', "/webhooks-plus/actions/endpoints/{$webhook}/resume", []],
-            'settings' => ['manage', '/webhooks-plus/actions/settings', ['retention_days' => 10, 'include_failed' => false, 'auto_disable_after' => 5, 'notify_on_disable' => true]],
-            'test' => ['replay', "/webhooks-plus/actions/endpoints/{$webhook}/test", ['event' => 'product.created']],
-            'replay-failed' => ['replay', "/webhooks-plus/actions/endpoints/{$webhook}/replay-failed", ['hours' => 24]],
-            'replay' => ['replay', "/webhooks-plus/actions/deliveries/{$delivery}/replay", []],
+            'options' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/options", ['signature_v2' => true]],
+            'headers' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/headers", ['headers' => []]],
+            'filters' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/filters", ['filters' => []]],
+            'templates' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/templates", ['templates' => []]],
+            'preview' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/preview", ['event' => 'product.created']],
+            'pause' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/pause", []],
+            'resume' => ['manage', "/p/webhooks-plus/actions/endpoints/{$webhook}/resume", []],
+            'settings' => ['manage', '/p/webhooks-plus/actions/settings', ['retention_days' => 10, 'include_failed' => false, 'auto_disable_after' => 5, 'notify_on_disable' => true]],
+            'test' => ['replay', "/p/webhooks-plus/actions/endpoints/{$webhook}/test", ['event' => 'product.created']],
+            'replay-failed' => ['replay', "/p/webhooks-plus/actions/endpoints/{$webhook}/replay-failed", ['hours' => 24]],
+            'replay' => ['replay', "/p/webhooks-plus/actions/deliveries/{$delivery}/replay", []],
         ];
     }
 
@@ -65,8 +65,8 @@ final class PermissionsTest extends TestCase
     {
         $webhook = $this->makeWebhook();
 
-        $this->get('/webhooks-plus')->assertRedirect();
-        $this->post("/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertRedirect();
+        $this->get('/p/webhooks-plus')->assertRedirect();
+        $this->post("/p/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertRedirect();
         $this->assertTrue($webhook->fresh()->is_active);
     }
 
@@ -76,7 +76,7 @@ final class PermissionsTest extends TestCase
         $delivery = $this->makeDelivery($webhook);
         $nobody = $this->memberWith(['view_products']);
 
-        foreach (['/webhooks-plus', "/webhooks-plus/endpoints/{$webhook->id}", "/webhooks-plus/endpoints/{$webhook->id}/configure", "/webhooks-plus/deliveries/{$delivery->id}", '/webhooks-plus/settings'] as $uri) {
+        foreach (['/p/webhooks-plus', "/p/webhooks-plus/endpoints/{$webhook->id}", "/p/webhooks-plus/endpoints/{$webhook->id}/configure", "/p/webhooks-plus/deliveries/{$delivery->id}", '/p/webhooks-plus/settings'] as $uri) {
             $this->app['auth']->forgetGuards();
             $this->actingAs($nobody)->get($uri)->assertForbidden();
         }
@@ -96,20 +96,20 @@ final class PermissionsTest extends TestCase
         $delivery = $this->makeDelivery($webhook);
         $viewer = $this->memberWith([Permissions::VIEW]);
 
-        $this->assertNotEmpty($this->page($viewer, '/webhooks-plus')['props']['endpoints']);
-        $endpoint = $this->page($viewer, "/webhooks-plus/endpoints/{$webhook->id}")['props'];
+        $this->assertNotEmpty($this->page($viewer, '/p/webhooks-plus')['props']['endpoints']);
+        $endpoint = $this->page($viewer, "/p/webhooks-plus/endpoints/{$webhook->id}")['props'];
         $this->assertNull($endpoint['urls']['replay']);
         $this->assertNull($endpoint['urls']['configure']);
 
-        $detail = $this->page($viewer, "/webhooks-plus/deliveries/{$delivery->id}")['props'];
+        $detail = $this->page($viewer, "/p/webhooks-plus/deliveries/{$delivery->id}")['props'];
         $this->assertNull($detail['delivery']['payload']);
         $this->assertNull($detail['delivery']['response_body']);
         $this->assertSame('HTTP 500', $detail['delivery']['error']);
 
         $this->app['auth']->forgetGuards();
-        $this->actingAs($viewer)->get("/webhooks-plus/endpoints/{$webhook->id}/configure")->assertForbidden();
+        $this->actingAs($viewer)->get("/p/webhooks-plus/endpoints/{$webhook->id}/configure")->assertForbidden();
         $this->app['auth']->forgetGuards();
-        $this->actingAs($viewer)->get('/webhooks-plus/settings')->assertForbidden();
+        $this->actingAs($viewer)->get('/p/webhooks-plus/settings')->assertForbidden();
 
         foreach ($this->actions($webhook->id, $delivery->id) as [, $uri, $data]) {
             $this->app['auth']->forgetGuards();
@@ -134,7 +134,7 @@ final class PermissionsTest extends TestCase
             }
         }
 
-        $this->assertNotEmpty($this->page($replayer, '/webhooks-plus')['props']['endpoints'], 'replay implies view');
+        $this->assertNotEmpty($this->page($replayer, '/p/webhooks-plus')['props']['endpoints'], 'replay implies view');
     }
 
     public function test_manage_also_needs_core_manage_organization(): void
@@ -143,14 +143,14 @@ final class PermissionsTest extends TestCase
         $without = $this->memberWith([Permissions::MANAGE]);
         $with = $this->memberWith([Permissions::MANAGE, 'manage_organization']);
 
-        $this->actingAs($without)->postJson("/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertForbidden();
+        $this->actingAs($without)->postJson("/p/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertForbidden();
         $this->assertTrue($webhook->fresh()->is_active);
 
         $this->app['auth']->forgetGuards();
-        $this->actingAs($with)->postJson("/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertOk();
+        $this->actingAs($with)->postJson("/p/webhooks-plus/actions/endpoints/{$webhook->id}/pause")->assertOk();
         $this->assertFalse($webhook->fresh()->is_active);
 
-        $this->assertNotNull($this->page($with, "/webhooks-plus/deliveries/{$this->makeDelivery($webhook)->id}")['props']['delivery']['payload']);
+        $this->assertNotNull($this->page($with, "/p/webhooks-plus/deliveries/{$this->makeDelivery($webhook)->id}")['props']['delivery']['payload']);
     }
 
     public function test_admins_can_do_everything(): void
@@ -158,7 +158,7 @@ final class PermissionsTest extends TestCase
         $webhook = $this->makeWebhook();
         $delivery = $this->makeDelivery($webhook);
 
-        foreach (['/webhooks-plus', "/webhooks-plus/endpoints/{$webhook->id}", "/webhooks-plus/endpoints/{$webhook->id}/configure", "/webhooks-plus/deliveries/{$delivery->id}", '/webhooks-plus/settings'] as $uri) {
+        foreach (['/p/webhooks-plus', "/p/webhooks-plus/endpoints/{$webhook->id}", "/p/webhooks-plus/endpoints/{$webhook->id}/configure", "/p/webhooks-plus/deliveries/{$delivery->id}", '/p/webhooks-plus/settings'] as $uri) {
             $this->page($this->admin, $uri);
         }
 

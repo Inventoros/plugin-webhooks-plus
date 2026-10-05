@@ -82,7 +82,7 @@ final class DashboardTest extends TestCase
         $webhook = $this->makeWebhook();
         $this->makeDelivery($webhook, 'success');
 
-        $page = $this->page($this->admin, '/webhooks-plus?window=168');
+        $page = $this->page($this->admin, '/p/webhooks-plus?window=168');
 
         $this->assertSame('Plugin::webhooks-plus/Dashboard', $page['component']);
         $this->assertSame(168, $page['props']['window']);
@@ -98,16 +98,16 @@ final class DashboardTest extends TestCase
             $this->makeDelivery($webhook, $i % 3 === 0 ? 'failed' : 'success');
         }
 
-        $failed = $this->page($this->admin, "/webhooks-plus/endpoints/{$webhook->id}?status=failed")['props'];
+        $failed = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}?status=failed")['props'];
         $this->assertCount(10, $failed['deliveries']['data']);
         $this->assertNull($failed['deliveries']['next']);
         $this->assertCount(10, $failed['failures']);
 
-        $all = $this->page($this->admin, "/webhooks-plus/endpoints/{$webhook->id}")['props'];
+        $all = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}")['props'];
         $this->assertCount(25, $all['deliveries']['data']);
         $this->assertNotNull($all['deliveries']['next']);
 
-        $next = $this->page($this->admin, "/webhooks-plus/endpoints/{$webhook->id}?before={$all['deliveries']['next']}")['props'];
+        $next = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}?before={$all['deliveries']['next']}")['props'];
         $this->assertCount(5, $next['deliveries']['data']);
     }
 }

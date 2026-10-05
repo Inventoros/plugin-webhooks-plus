@@ -97,7 +97,7 @@ final class EndpointState
                         'title' => 'Webhook paused: '.$webhook->name,
                         'message' => $reason,
                         'data' => ['webhook_id' => $webhook->id, 'failures' => $failures],
-                        'action_url' => '/'.WebhooksPlusPlugin::ROUTE.'/endpoints/'.$webhook->id,
+                        'action_url' => '/'.WebhooksPlusPlugin::URI.'/endpoints/'.$webhook->id,
                         'priority' => 'high',
                     ]));
             }

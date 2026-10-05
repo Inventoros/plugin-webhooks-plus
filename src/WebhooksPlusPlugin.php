@@ -36,7 +36,15 @@ final class WebhooksPlusPlugin
 {
     public const SLUG = 'webhooks-plus';
 
-    public const ROUTE = 'webhooks-plus';
+    /**
+     * Prefix of every route name the plugin registers (core never uses plg.*).
+     */
+    public const ROUTE = 'plg.'.self::SLUG.'.';
+
+    /**
+     * URI of the plugin's pages and web routes (core never uses /p/).
+     */
+    public const URI = 'p/'.self::SLUG;
 
     /**
      * @param  array<string, mixed>  $manifest
@@ -94,14 +102,14 @@ final class WebhooksPlusPlugin
 
     /**
      * Write routes in the `web` group (session, CSRF, two-factor, locale)
-     * under /webhooks-plus/actions, so they never share a URI with a page.
+     * under /p/webhooks-plus/actions, so they never share a URI with a page.
      * Each action checks its own permission and organization.
      */
     private function registerRoutes(): void
     {
         Route::middleware(['web', 'auth', 'throttle:120,1'])
-            ->prefix(self::ROUTE.'/actions')
-            ->name(self::ROUTE.'.actions.')
+            ->prefix(self::URI.'/actions')
+            ->name(self::ROUTE.'actions.')
             ->group(function (): void {
                 Route::post('endpoints/{webhook}/options', [EndpointsController::class, 'options'])->whereNumber('webhook')->name('options');
                 Route::post('endpoints/{webhook}/headers', [EndpointsController::class, 'headers'])->whereNumber('webhook')->name('headers');
@@ -131,8 +139,8 @@ final class WebhooksPlusPlugin
         ];
 
         foreach ($pages as $name => [$component, $uri, $title, $permission, $props]) {
-            register_page(self::ROUTE.'.'.$name, 'Plugin::'.self::SLUG.'/'.$component, [
-                'uri' => self::ROUTE.$uri,
+            register_page(self::ROUTE.$name, 'Plugin::'.self::SLUG.'/'.$component, [
+                'uri' => self::URI.$uri,
                 'title' => $title,
                 'permission' => $permission,
                 'props' => $props,
@@ -144,7 +152,7 @@ final class WebhooksPlusPlugin
     {
         register_menu_item([
             'label' => 'Webhooks+',
-            'route' => self::ROUTE.'.dashboard',
+            'route' => self::ROUTE.'dashboard',
             'permission' => Permissions::any(Permissions::all()),
             'position' => 905,
         ]);

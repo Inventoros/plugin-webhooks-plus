@@ -65,6 +65,7 @@ final class AutoDisableTest extends TestCase
 
         $notified = Notification::where('type', 'webhooks_plus_endpoint_disabled')->pluck('user_id')->all();
         $this->assertSame([$this->admin->id], $notified, 'admins hold webhooks-plus.manage and manage_organization; members do not');
+        $this->assertSame('/p/webhooks-plus/endpoints/'.$webhook->id, Notification::where('type', 'webhooks_plus_endpoint_disabled')->value('action_url'), 'the notification opens the endpoint page');
 
         // Paused: core sends nothing more.
         $this->attempt($webhook);
@@ -149,7 +150,7 @@ final class AutoDisableTest extends TestCase
         Endpoint::for($webhook)->update(['consecutive_failures' => 20]);
         app(EndpointState::class)->autoDisable($webhook, 20, 'HTTP 500');
 
-        $this->actingAs($this->admin)->post(route('webhooks-plus.actions.resume', $webhook->id))->assertSessionHas('success');
+        $this->actingAs($this->admin)->post(route('plg.webhooks-plus.actions.resume', $webhook->id))->assertSessionHas('success');
 
         $this->assertTrue($webhook->fresh()->is_active);
         $endpoint = Endpoint::for($webhook);
@@ -162,7 +163,7 @@ final class AutoDisableTest extends TestCase
     {
         $webhook = $this->makeWebhook();
 
-        $this->actingAs($this->admin)->post(route('webhooks-plus.actions.pause', $webhook->id))->assertSessionHas('success');
+        $this->actingAs($this->admin)->post(route('plg.webhooks-plus.actions.pause', $webhook->id))->assertSessionHas('success');
 
         $this->assertFalse($webhook->fresh()->is_active);
         $this->assertSame('Paused by '.$this->admin->name, Endpoint::for($webhook)->disabled_reason);

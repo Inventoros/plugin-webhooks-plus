@@ -20,7 +20,8 @@
         "namespace": "Inventoros\\Plugins\\WebhooksPlus",
         "table_prefix": "plg_webhooks_plus_",
         "permission_prefix": "webhooks-plus.",
-        "route_prefix": "webhooks-plus",
+        "route_name_prefix": "plg.webhooks-plus.",
+        "uri_prefix": "p/webhooks-plus",
         "depends": [],
         "integrates_with": [],
         "kit_version": null

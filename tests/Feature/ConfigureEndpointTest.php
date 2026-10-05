@@ -22,7 +22,7 @@ final class ConfigureEndpointTest extends TestCase
     public function test_delivery_options_are_validated_within_safe_bounds(): void
     {
         $webhook = $this->makeWebhook();
-        $uri = "/webhooks-plus/actions/endpoints/{$webhook->id}/options";
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/options";
 
         $this->send($uri, ['timeout_seconds' => 10, 'max_attempts' => 3, 'backoff' => [30, 300], 'signature_v2' => true, 'auto_disable_after' => 50])->assertOk();
 
@@ -41,11 +41,11 @@ final class ConfigureEndpointTest extends TestCase
     public function test_header_values_are_write_only(): void
     {
         $webhook = $this->makeWebhook();
-        $uri = "/webhooks-plus/actions/endpoints/{$webhook->id}/headers";
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/headers";
 
         $this->send($uri, ['headers' => [['name' => 'Authorization', 'value' => 'Bearer one'], ['name' => 'X-Tenant', 'value' => 'acme']]])->assertOk();
 
-        $props = $this->page($this->admin, "/webhooks-plus/endpoints/{$webhook->id}/configure")['props'];
+        $props = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}/configure")['props'];
         $this->assertSame(['Authorization', 'X-Tenant'], $props['options']['header_names']);
         $this->assertStringNotContainsString('Bearer one', json_encode($props));
 
@@ -64,7 +64,7 @@ final class ConfigureEndpointTest extends TestCase
     public function test_filters_are_validated_and_replaced(): void
     {
         $webhook = $this->makeWebhook();
-        $uri = "/webhooks-plus/actions/endpoints/{$webhook->id}/filters";
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/filters";
         $good = ['event' => 'order.created', 'match' => 'all', 'is_active' => true, 'conditions' => [['path' => 'data.order.total', 'operator' => 'gt', 'value' => 100, 'junk' => 'dropped']]];
 
         $this->send($uri, ['filters' => [$good, $good]])->assertOk();
@@ -81,7 +81,7 @@ final class ConfigureEndpointTest extends TestCase
     public function test_templates_are_validated_before_they_are_stored(): void
     {
         $webhook = $this->makeWebhook();
-        $uri = "/webhooks-plus/actions/endpoints/{$webhook->id}/templates";
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/templates";
 
         $this->send($uri, ['templates' => [
             ['event' => '*', 'mode' => 'fields', 'is_active' => true, 'definition' => ['fields' => ['id', 'event']]],
@@ -103,7 +103,7 @@ final class ConfigureEndpointTest extends TestCase
     {
         \Illuminate\Support\Facades\Http::fake();
         $webhook = $this->makeWebhook();
-        $uri = "/webhooks-plus/actions/endpoints/{$webhook->id}/preview";
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/preview";
 
         $response = $this->send($uri, [
             'event' => 'order.created',
@@ -123,12 +123,12 @@ final class ConfigureEndpointTest extends TestCase
 
     public function test_settings_are_validated_and_saved_per_organization(): void
     {
-        $this->send('/webhooks-plus/actions/settings', ['retention_days' => 14, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertOk();
+        $this->send('/p/webhooks-plus/actions/settings', ['retention_days' => 14, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertOk();
 
         $this->assertSame(['retention_days' => 14, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false], Settings::for($this->organization->id)->all());
         $this->assertSame(Settings::DEFAULTS, Settings::for($this->makeOrganization('Other')->id)->all());
 
-        $this->send('/webhooks-plus/actions/settings', ['retention_days' => 0, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertUnprocessable();
-        $this->send('/webhooks-plus/actions/settings', ['retention_days' => 400, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertUnprocessable();
+        $this->send('/p/webhooks-plus/actions/settings', ['retention_days' => 0, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertUnprocessable();
+        $this->send('/p/webhooks-plus/actions/settings', ['retention_days' => 400, 'include_failed' => true, 'auto_disable_after' => 5, 'notify_on_disable' => false])->assertUnprocessable();
     }
 }

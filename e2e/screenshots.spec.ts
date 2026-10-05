@@ -40,30 +40,30 @@ test('webhooks-plus screenshots', async ({ page }, info) => {
     const project = info.project.name;
     await signIn(page);
 
-    await page.goto('/webhooks-plus?window=168', { waitUntil: 'networkidle' });
+    await page.goto('/p/webhooks-plus?window=168', { waitUntil: 'networkidle' });
     await expect(page.getByText('ERP order sync')).toBeVisible();
     await shot(page, 'dashboard', project);
 
     if (project === 'handheld') {
-        await page.goto(`/webhooks-plus/endpoints/${ids.relay}`, { waitUntil: 'networkidle' });
+        await page.goto(`/p/webhooks-plus/endpoints/${ids.relay}`, { waitUntil: 'networkidle' });
         await shot(page, 'endpoint', project);
         return;
     }
 
-    await page.goto(`/webhooks-plus/endpoints/${ids.relay}?window=168`, { waitUntil: 'networkidle' });
+    await page.goto(`/p/webhooks-plus/endpoints/${ids.relay}?window=168`, { waitUntil: 'networkidle' });
     await shot(page, 'endpoint', project);
 
-    await page.goto(`/webhooks-plus/endpoints/${ids.legacy}?window=168`, { waitUntil: 'networkidle' });
+    await page.goto(`/p/webhooks-plus/endpoints/${ids.legacy}?window=168`, { waitUntil: 'networkidle' });
     await shot(page, 'endpoint-paused', project);
 
-    await page.goto(`/webhooks-plus/endpoints/${ids.erp}/configure`, { waitUntil: 'networkidle' });
+    await page.goto(`/p/webhooks-plus/endpoints/${ids.erp}/configure`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Preview' }).last().click();
     await expect(page.getByText('Would be sent').or(page.getByText('Would be skipped by the filters'))).toBeVisible();
     await shot(page, 'configure', project);
 
-    await page.goto(`/webhooks-plus/deliveries/${ids.delivery}`, { waitUntil: 'networkidle' });
+    await page.goto(`/p/webhooks-plus/deliveries/${ids.delivery}`, { waitUntil: 'networkidle' });
     await shot(page, 'delivery', project);
 
-    await page.goto('/webhooks-plus/settings', { waitUntil: 'networkidle' });
+    await page.goto('/p/webhooks-plus/settings', { waitUntil: 'networkidle' });
     await shot(page, 'settings', project);
 });

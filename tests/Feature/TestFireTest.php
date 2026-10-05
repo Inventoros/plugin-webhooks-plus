@@ -80,7 +80,7 @@ final class TestFireTest extends TestCase
         $webhook = $this->makeWebhook();
 
         $this->actingAs($this->admin)
-            ->postJson(route('webhooks-plus.actions.test', $webhook->id), ['event' => 'product.created'])
+            ->postJson(route('plg.webhooks-plus.actions.test', $webhook->id), ['event' => 'product.created'])
             ->assertOk()
             ->assertJsonStructure(['message', 'delivery_id']);
 

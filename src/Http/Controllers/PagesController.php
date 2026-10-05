@@ -51,9 +51,9 @@ final class PagesController
             'hooksAvailable' => DeliveryHooks::available(),
             'can' => self::can($user),
             'urls' => [
-                'self' => route(self::R.'.dashboard'),
-                'endpoint' => route(self::R.'.endpoint', ['webhook' => '__ID__']),
-                'settings' => Permissions::allows($user, Permissions::MANAGE) ? route(self::R.'.settings') : null,
+                'self' => route(self::R.'dashboard'),
+                'endpoint' => route(self::R.'endpoint', ['webhook' => '__ID__']),
+                'settings' => Permissions::allows($user, Permissions::MANAGE) ? route(self::R.'settings') : null,
                 'coreWebhooks' => $user->hasPermission('manage_organization') && Route::has('webhooks.index') ? route('webhooks.index') : null,
             ],
         ];
@@ -85,15 +85,15 @@ final class PagesController
             'hooksAvailable' => DeliveryHooks::available(),
             'can' => $can,
             'urls' => [
-                'self' => route(self::R.'.endpoint', $webhook->id),
-                'back' => route(self::R.'.dashboard'),
-                'delivery' => route(self::R.'.delivery', ['delivery' => '__ID__']),
-                'configure' => $can['manage'] ? route(self::R.'.configure', $webhook->id) : null,
-                'pause' => $can['manage'] ? route(self::R.'.actions.pause', $webhook->id) : null,
-                'resume' => $can['manage'] ? route(self::R.'.actions.resume', $webhook->id) : null,
-                'test' => $can['replay'] ? route(self::R.'.actions.test', $webhook->id) : null,
-                'replayFailed' => $can['replay'] ? route(self::R.'.actions.replay-failed', $webhook->id) : null,
-                'replay' => $can['replay'] ? route(self::R.'.actions.replay', ['delivery' => '__ID__']) : null,
+                'self' => route(self::R.'endpoint', $webhook->id),
+                'back' => route(self::R.'dashboard'),
+                'delivery' => route(self::R.'delivery', ['delivery' => '__ID__']),
+                'configure' => $can['manage'] ? route(self::R.'configure', $webhook->id) : null,
+                'pause' => $can['manage'] ? route(self::R.'actions.pause', $webhook->id) : null,
+                'resume' => $can['manage'] ? route(self::R.'actions.resume', $webhook->id) : null,
+                'test' => $can['replay'] ? route(self::R.'actions.test', $webhook->id) : null,
+                'replayFailed' => $can['replay'] ? route(self::R.'actions.replay-failed', $webhook->id) : null,
+                'replay' => $can['replay'] ? route(self::R.'actions.replay', ['delivery' => '__ID__']) : null,
             ],
         ];
     }
@@ -140,12 +140,12 @@ final class PagesController
             ],
             'hooksAvailable' => DeliveryHooks::available(),
             'urls' => [
-                'back' => route(self::R.'.endpoint', $webhook->id),
-                'options' => route(self::R.'.actions.options', $webhook->id),
-                'headers' => route(self::R.'.actions.headers', $webhook->id),
-                'filters' => route(self::R.'.actions.filters', $webhook->id),
-                'templates' => route(self::R.'.actions.templates', $webhook->id),
-                'preview' => route(self::R.'.actions.preview', $webhook->id),
+                'back' => route(self::R.'endpoint', $webhook->id),
+                'options' => route(self::R.'actions.options', $webhook->id),
+                'headers' => route(self::R.'actions.headers', $webhook->id),
+                'filters' => route(self::R.'actions.filters', $webhook->id),
+                'templates' => route(self::R.'actions.templates', $webhook->id),
+                'preview' => route(self::R.'actions.preview', $webhook->id),
             ],
         ];
     }
@@ -205,9 +205,9 @@ final class PagesController
             'replays' => $replays,
             'can' => $can,
             'urls' => [
-                'back' => route(self::R.'.endpoint', $webhook->id),
-                'delivery' => route(self::R.'.delivery', ['delivery' => '__ID__']),
-                'replay' => $can['replay'] ? route(self::R.'.actions.replay', $delivery->id) : null,
+                'back' => route(self::R.'endpoint', $webhook->id),
+                'delivery' => route(self::R.'delivery', ['delivery' => '__ID__']),
+                'replay' => $can['replay'] ? route(self::R.'actions.replay', $delivery->id) : null,
             ],
         ];
     }
@@ -226,8 +226,8 @@ final class PagesController
                 'autoDisable' => [0, Settings::MAX_AUTO_DISABLE_AFTER],
             ],
             'urls' => [
-                'back' => route(self::R.'.dashboard'),
-                'update' => route(self::R.'.actions.settings'),
+                'back' => route(self::R.'dashboard'),
+                'update' => route(self::R.'actions.settings'),
             ],
         ];
     }
