@@ -1,7 +1,7 @@
 {
     "name": "Webhooks+",
     "description": "Build outbound Inventoros webhooks with event filters, payload templates, replay, a delivery dashboard and separate secrets and retries for each endpoint.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "Inventoros",
     "author_url": "https://inventoros.com",
     "license": "AGPL-3.0-or-later",

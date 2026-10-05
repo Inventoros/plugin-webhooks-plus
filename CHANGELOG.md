@@ -4,6 +4,17 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-10-05
+
+### Changed
+
+- Route names are now `plg.webhooks-plus.*`, and the pages and write actions sit under `/p/webhooks-plus/` (the dashboard moves from `/webhooks-plus` to `/p/webhooks-plus`). Newer cores reserve unprefixed URIs for the application and refuse plugins that use them; update bookmarks after upgrading. Endpoint-paused notifications now link to the new endpoint page; notifications created by 1.0.0 keep the old link.
+- The sidebar item is translated in all 14 languages on cores that translate plugin menu items.
+
+### Fixed
+
+- CI installs the core's dependencies before placing the plugin in `plugins/`, so composer no longer warns about the plugin's classes.
+
 ## [1.0.0] - 2026-10-05
 
 ### Added
