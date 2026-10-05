@@ -15,12 +15,30 @@ final class Settings
     /**
      * Every setting and its default. Unknown keys are never stored.
      *
+     *  - retention_days: delivery log (core rows of this organization's
+     *    webhooks) and Webhooks+ attempt and replay records older than this
+     *    are deleted nightly.
+     *  - include_failed: also delete failed deliveries past retention (core
+     *    keeps failed rows until someone deletes them).
+     *  - auto_disable_after: consecutive failed attempts before an endpoint
+     *    is paused; 0 turns the circuit breaker off. Endpoints may override.
+     *  - notify_on_disable: tell Webhooks+ managers in the app when an
+     *    endpoint is paused automatically.
+     *
      * @var array<string, mixed>
      */
     public const DEFAULTS = [
-        'greeting' => 'Hello from Webhooks+',
-        'log_low_stock' => false,
+        'retention_days' => 30,
+        'include_failed' => false,
+        'auto_disable_after' => 20,
+        'notify_on_disable' => true,
     ];
+
+    public const MIN_RETENTION_DAYS = 1;
+
+    public const MAX_RETENTION_DAYS = 365;
+
+    public const MAX_AUTO_DISABLE_AFTER = 1000;
 
     private function __construct(private readonly int $organizationId) {}
 
