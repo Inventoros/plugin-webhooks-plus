@@ -8,11 +8,15 @@ use App\Models\Auth\Organization;
 use App\Models\Role;
 use App\Models\System\SystemSetting;
 use App\Models\User;
+use App\Models\Webhook;
+use App\Models\WebhookDelivery;
 use App\Services\PluginService;
 use App\Support\PluginPageRoutes;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Inventoros\Plugins\WebhooksPlus\Delivery\DeliveryHooks;
+use Inventoros\Plugins\WebhooksPlus\Delivery\DestinationGuard;
 use Inventoros\Plugins\WebhooksPlus\WebhooksPlusPlugin;
 use Inventoros\Plugins\WebhooksPlus\Support\Migrations;
 use Tests\TestCase as InventorosTestCase;
@@ -119,5 +123,91 @@ abstract class TestCase extends InventorosTestCase
     {
         $role = Role::where('slug', 'system-member')->firstOrFail();
         $role->grantPermission($permission);
+    }
+
+    /**
+     * A webhook of the organization, at a public IP literal so no DNS
+     * lookup is needed (core checks the destination when sending).
+     *
+     * @param  array<int, string>  $events
+     */
+    protected function makeWebhook(?Organization $organization = null, array $events = ['product.created', 'order.created'], string $url = 'https://93.184.215.14/hook'): Webhook
+    {
+        $organization ??= $this->organization;
+
+        return Webhook::create([
+            'organization_id' => $organization->id,
+            'name' => 'Receiver '.bin2hex(random_bytes(2)),
+            'url' => $url,
+            'events' => $events,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * A logged delivery, as core writes it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function makeDelivery(Webhook $webhook, string $status = 'failed', string $event = 'product.created', array $data = ['product' => ['sku' => 'A-1']], ?string $createdAt = null): WebhookDelivery
+    {
+        $delivery = WebhookDelivery::create([
+            'webhook_id' => $webhook->id,
+            'organization_id' => $webhook->organization_id,
+            'event' => $event,
+            'payload' => [
+                'id' => 'wh_'.bin2hex(random_bytes(12)),
+                'event' => $event,
+                'timestamp' => now()->toIso8601String(),
+                'organization_id' => $webhook->organization_id,
+                'data' => $data,
+            ],
+            'status' => $status,
+            'attempts' => $status === 'pending' ? 0 : 5,
+            'response_status' => $status === 'failed' ? 500 : ($status === 'success' ? 200 : null),
+            'response_body' => $status === 'failed' ? 'Internal error with secret customer details' : 'ok',
+        ]);
+
+        if ($createdAt !== null) {
+            $delivery->forceFill(['created_at' => $createdAt])->save();
+        }
+
+        return $delivery;
+    }
+
+    /**
+     * Tests of filtering, shaping and attempt logging need core's delivery
+     * hooks (Inventoros#253). On a core without them they are skipped; the
+     * rest of the plugin still works there.
+     */
+    protected function requireDeliveryHooks(): void
+    {
+        if (! DeliveryHooks::available()) {
+            $this->markTestSkipped('This Inventoros has no webhook delivery hooks (Inventoros#253).');
+        }
+    }
+
+    /**
+     * Make the queue-time destination check pass, as if DNS had answered
+     * with a public address. Core still checks again when it sends.
+     */
+    protected function trustDestinationsAtQueueTime(): void
+    {
+        $this->app->instance(DestinationGuard::class, new class extends DestinationGuard
+        {
+            public function assertDeliverable(string $url): void {}
+        });
+    }
+
+    /**
+     * The Inertia page object of a plugin page, as the given user.
+     *
+     * @return array{component: string, props: array<string, mixed>}
+     */
+    protected function page(User $user, string $uri): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->actingAs($user)->get($uri)->assertOk()->viewData('page');
     }
 }
