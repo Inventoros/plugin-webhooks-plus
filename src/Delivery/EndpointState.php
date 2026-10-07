@@ -10,6 +10,7 @@ use App\Models\Webhook;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inventoros\Plugins\WebhooksPlus\Models\Endpoint;
+use Inventoros\Plugins\WebhooksPlus\Support\Members;
 use Inventoros\Plugins\WebhooksPlus\Support\Permissions;
 use Inventoros\Plugins\WebhooksPlus\Support\Settings;
 use Inventoros\Plugins\WebhooksPlus\WebhooksPlusPlugin;
@@ -86,9 +87,9 @@ final class EndpointState
 
         try {
             if ((bool) Settings::for($organizationId)->get('notify_on_disable')) {
-                User::query()
-                    ->where('organization_id', $organizationId)
-                    ->get()
+                // Members from other organizations included, each checked
+                // with the permissions they hold in this one.
+                Members::all($organizationId)
                     ->filter(fn (User $user) => Permissions::allows($user, Permissions::MANAGE))
                     ->each(fn (User $user) => Notification::create([
                         'organization_id' => $organizationId,
