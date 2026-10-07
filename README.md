@@ -83,6 +83,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Compatibility
 
+- On cores with organization memberships (Inventoros#257) members who joined from another organization are included; older cores use the home organization only.
 - Inventoros 2.0.0 or later, PHP 8.4 or later. SQLite, MySQL and PostgreSQL.
 - **Filters, templates, custom headers, retry and timeout overrides, signature v2, latency and automatic pausing need core's webhook delivery hooks** (`webhook_should_deliver`, `webhook_delivery_request`, `webhook_delivery_retry_policy`, `webhook_delivery_attempted`), added in [Inventoros#253](https://github.com/Inventoros/Inventoros/pull/253). The plugin detects them; on an Inventoros without them it still installs, and replay, bulk replay, test sends, pause and resume, retention and the dashboard's delivery outcomes work, while the configuration pages show a notice.
 - Uses `register_permission()` and `register_webhook_event()` when available.

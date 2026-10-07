@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-10-07
+
+### Fixed
+
+- The "endpoint paused" notification reaches members who belong to the organization through a membership rather than as their home organization, checked against the permissions they hold in this organization.
+
 ## [1.0.1] - 2026-10-05
 
 ### Changed
