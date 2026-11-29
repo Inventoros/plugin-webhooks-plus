@@ -92,6 +92,7 @@
         "blankHelp": "Deje un campo vacío para usar el valor predeterminado de Inventoros que se muestra en gris. Con 0 intentos fallidos se desactiva la pausa automática.",
         "signatureV2": "Añadir una firma con marca de tiempo (firma v2)",
         "signatureV2Help": "Envía X-Webhook-Signature-V2 (t=marca de tiempo,v1=HMAC de marca de tiempo.cuerpo) y X-Webhook-Timestamp junto a la firma estándar, para que los receptores puedan rechazar solicitudes antiguas o repetidas. Consulte el README para ver el código de verificación.",
+        "signatureV2Core": "Inventoros firma por sí mismo cada entrega con una marca de tiempo (X-Webhook-Signature-V2 y X-Webhook-Timestamp), por lo que aquí no hay nada que activar. Consulte el README para ver el código de verificación.",
         "headers": "Encabezados personalizados",
         "headersHelp": "Hasta {max} encabezados enviados con cada entrega, por ejemplo Authorization. Los valores se cifran y no se vuelven a mostrar. Los encabezados de Inventoros no se pueden sobrescribir.",
         "headerName": "Nombre del encabezado",

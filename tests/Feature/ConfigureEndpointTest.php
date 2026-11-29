@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Inventoros\Plugins\WebhooksPlus\Tests\Feature;
 
+use Inventoros\Plugins\WebhooksPlus\Delivery\SignatureV2;
 use Inventoros\Plugins\WebhooksPlus\Models\Endpoint;
 use Inventoros\Plugins\WebhooksPlus\Models\Filter;
 use Inventoros\Plugins\WebhooksPlus\Models\Template;
@@ -27,7 +28,7 @@ final class ConfigureEndpointTest extends TestCase
         $this->send($uri, ['timeout_seconds' => 10, 'max_attempts' => 3, 'backoff' => [30, 300], 'signature_v2' => true, 'auto_disable_after' => 50])->assertOk();
 
         $endpoint = Endpoint::for($webhook);
-        $this->assertSame([10, 3, [30, 300], true, 50], [$endpoint->timeout_seconds, $endpoint->max_attempts, $endpoint->backoff, $endpoint->signature_v2, $endpoint->auto_disable_after]);
+        $this->assertSame([10, 3, [30, 300], ! SignatureV2::coreSigns(), 50], [$endpoint->timeout_seconds, $endpoint->max_attempts, $endpoint->backoff, $endpoint->signature_v2, $endpoint->auto_disable_after]);
 
         $this->send($uri, ['timeout_seconds' => 120, 'signature_v2' => false])->assertUnprocessable()->assertJsonValidationErrors('timeout_seconds');
         $this->send($uri, ['max_attempts' => 50, 'signature_v2' => false])->assertUnprocessable()->assertJsonValidationErrors('max_attempts');
@@ -36,6 +37,38 @@ final class ConfigureEndpointTest extends TestCase
 
         $this->send($uri, ['signature_v2' => false])->assertOk();
         $this->assertNull(Endpoint::for($webhook)->timeout_seconds, 'empty means core default');
+    }
+
+    public function test_signature_v2_is_not_an_option_when_core_signs_every_delivery(): void
+    {
+        $this->requireCoreSignatures(true);
+        $webhook = $this->makeWebhook();
+        Endpoint::for($webhook)->update(['signature_v2' => true]);
+
+        $props = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}/configure")['props'];
+        $this->assertTrue($props['coreSignsTimestamps']);
+        $this->assertArrayNotHasKey('signature_v2', $props['options']);
+
+        $uri = "/p/webhooks-plus/actions/endpoints/{$webhook->id}/options";
+        $this->send($uri, ['timeout_seconds' => 12])->assertOk();
+        $this->send($uri, ['timeout_seconds' => 12, 'signature_v2' => false])->assertOk();
+
+        $endpoint = Endpoint::for($webhook);
+        $this->assertSame(12, $endpoint->timeout_seconds);
+        $this->assertTrue($endpoint->signature_v2, 'the choice made on an older core is left alone');
+    }
+
+    public function test_signature_v2_is_an_option_when_core_does_not_sign_timestamps(): void
+    {
+        $this->requireCoreSignatures(false);
+        $webhook = $this->makeWebhook();
+
+        $props = $this->page($this->admin, "/p/webhooks-plus/endpoints/{$webhook->id}/configure")['props'];
+        $this->assertFalse($props['coreSignsTimestamps']);
+        $this->assertFalse($props['options']['signature_v2']);
+
+        $this->send("/p/webhooks-plus/actions/endpoints/{$webhook->id}/options", ['timeout_seconds' => 12])
+            ->assertUnprocessable()->assertJsonValidationErrors('signature_v2');
     }
 
     public function test_header_values_are_write_only(): void

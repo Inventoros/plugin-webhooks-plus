@@ -32,7 +32,7 @@ Inventoros already sends signed webhooks (Settings > Webhooks) for products, sto
 - **Payload templates**: keep only chosen fields, or write the JSON to send with `{{ path | filter }}` placeholders. Data only, no code runs ([why](docs/configuration.md#templates)).
 - **Custom headers** per endpoint (for example `Authorization`), encrypted at rest and write-only in the browser.
 - **Retry and timeout overrides** per endpoint: 1 to 10 attempts, waits from 10 seconds to 24 hours, timeouts up to 30 seconds.
-- **Signature v2**: a timestamped HMAC so receivers can reject replayed requests ([verification code in PHP, Node.js and Python](docs/signatures.md)).
+- **Signature v2**: a timestamped HMAC so receivers can reject replayed requests ([verification code in PHP, Node.js and Python](docs/signatures.md)). Inventoros 2.6 and later send it on every delivery; on older versions Webhooks+ adds it to the endpoints you choose.
 - **Idempotency**: every delivery carries `X-Webhook-Id`, unchanged across retries and replays.
 - **Delivery dashboard**: success rate, average and p95 latency, failures and paused endpoints over 24 hours, 7 days or 30 days; a delivery log per endpoint and an attempt timeline per delivery.
 - **Replay** any past delivery, or **bulk replay** the failed ones of a period (each original once, safe to run twice).
@@ -87,6 +87,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Inventoros 2.0.0 or later, PHP 8.4 or later. SQLite, MySQL and PostgreSQL.
 - **Filters, templates, custom headers, retry and timeout overrides, signature v2, latency and automatic pausing need core's webhook delivery hooks** (`webhook_should_deliver`, `webhook_delivery_request`, `webhook_delivery_retry_policy`, `webhook_delivery_attempted`), added in [Inventoros#253](https://github.com/Inventoros/Inventoros/pull/253). The plugin detects them; on an Inventoros without them it still installs, and replay, bulk replay, test sends, pause and resume, retention and the dashboard's delivery outcomes work, while the configuration pages show a notice.
 - Uses `register_permission()` and `register_webhook_event()` when available.
+- Since Inventoros 2.6 core sends `X-Webhook-Signature-V2` (bare hex) and `X-Webhook-Timestamp` on every delivery. Webhooks+ then adds no signature of its own and does not offer the option. Receivers written for the older `t=...,v1=...` format must also accept core's: see [docs/signatures.md](docs/signatures.md).
 - Routes follow the plugin route namespace: names `plg.webhooks-plus.*`, pages and actions under `/p/webhooks-plus/` (the dashboard moved from `/webhooks-plus` to `/p/webhooks-plus` in 1.0.1). Endpoint-paused notifications created by 1.0.0 still link to the old address; open the endpoint from the dashboard instead.
 - The sidebar item is translated on cores that translate plugin menu items (`label_key`).
 

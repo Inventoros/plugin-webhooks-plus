@@ -29,7 +29,7 @@ final class AutoDisableTest extends TestCase
         $this->requireDeliveryHooks();
     }
 
-    private function attempt(Webhook $webhook): void
+    private function attemptDelivery(Webhook $webhook): void
     {
         $delivery = $this->makeDelivery($webhook, 'pending');
 
@@ -50,12 +50,12 @@ final class AutoDisableTest extends TestCase
             $disabled[] = [$hook->id, $reason];
         });
 
-        $this->attempt($webhook);
-        $this->attempt($webhook);
+        $this->attemptDelivery($webhook);
+        $this->attemptDelivery($webhook);
         $this->assertTrue($webhook->fresh()->is_active);
         $this->assertSame(2, Endpoint::for($webhook)->consecutive_failures);
 
-        $this->attempt($webhook);
+        $this->attemptDelivery($webhook);
 
         $this->assertFalse($webhook->fresh()->is_active);
         $endpoint = Endpoint::for($webhook);
@@ -68,7 +68,7 @@ final class AutoDisableTest extends TestCase
         $this->assertSame('/p/webhooks-plus/endpoints/'.$webhook->id, Notification::where('type', 'webhooks_plus_endpoint_disabled')->value('action_url'), 'the notification opens the endpoint page');
 
         // Paused: core sends nothing more.
-        $this->attempt($webhook);
+        $this->attemptDelivery($webhook);
         Http::assertSentCount(3);
         $this->assertSame(3, Attempt::where('webhook_id', $webhook->id)->count());
     }
@@ -80,7 +80,7 @@ final class AutoDisableTest extends TestCase
         $webhook = $this->makeWebhook();
 
         for ($i = 0; $i < 5; $i++) {
-            $this->attempt($webhook);
+            $this->attemptDelivery($webhook);
         }
 
         $this->assertTrue($webhook->fresh()->is_active);
@@ -97,9 +97,9 @@ final class AutoDisableTest extends TestCase
         Endpoint::for($quick)->update(['auto_disable_after' => 1]);
 
         for ($i = 0; $i < 25; $i++) {
-            $this->attempt($off);
+            $this->attemptDelivery($off);
         }
-        $this->attempt($quick);
+        $this->attemptDelivery($quick);
 
         $this->assertTrue($off->fresh()->is_active);
         $this->assertFalse($quick->fresh()->is_active);

@@ -92,6 +92,7 @@
         "blankHelp": "留空则使用灰色显示的 Inventoros 默认值。失败次数为 0 时关闭自动暂停。",
         "signatureV2": "添加带时间戳的签名（签名 v2）",
         "signatureV2Help": "在标准签名之外发送 X-Webhook-Signature-V2（t=时间戳,v1=对 时间戳.正文 计算的 HMAC）和 X-Webhook-Timestamp，使接收方能够拒绝过期的重放请求。验证代码请参阅 README。",
+        "signatureV2Core": "Inventoros 会自行为每次投递添加带时间戳的签名（X-Webhook-Signature-V2 和 X-Webhook-Timestamp），此处无需开启任何选项。验证代码请参阅 README。",
         "headers": "自定义请求头",
         "headersHelp": "每次投递最多可附带 {max} 个请求头，例如 Authorization。值会被加密，且不再显示。Inventoros 的请求头不能被覆盖。",
         "headerName": "请求头名称",

@@ -92,6 +92,7 @@
         "blankHelp": "필드를 비워 두면 회색으로 표시된 Inventoros 기본값이 사용됩니다. 실패 횟수를 0으로 하면 자동 일시 중지가 꺼집니다.",
         "signatureV2": "타임스탬프 서명 추가(서명 v2)",
         "signatureV2Help": "표준 서명과 함께 X-Webhook-Signature-V2(t=타임스탬프,v1=타임스탬프.본문의 HMAC)와 X-Webhook-Timestamp를 전송하여 수신자가 오래되거나 재전송된 요청을 거부할 수 있게 합니다. 검증 코드는 README를 참조하세요.",
+        "signatureV2Core": "Inventoros가 모든 전송에 타임스탬프 서명(X-Webhook-Signature-V2 및 X-Webhook-Timestamp)을 직접 추가하므로 여기서 켤 것이 없습니다. 검증 코드는 README를 참조하세요.",
         "headers": "사용자 지정 헤더",
         "headersHelp": "모든 전송과 함께 보내는 헤더를 최대 {max}개까지 설정할 수 있습니다(예: Authorization). 값은 암호화되며 다시 표시되지 않습니다. Inventoros 헤더는 재정의할 수 없습니다.",
         "headerName": "헤더 이름",

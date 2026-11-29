@@ -92,6 +92,7 @@
         "blankHelp": "Laissez un champ vide pour utiliser la valeur par défaut d'Inventoros affichée en gris. 0 tentative échouée désactive la mise en pause automatique.",
         "signatureV2": "Ajouter une signature horodatée (signature v2)",
         "signatureV2Help": "Envoie X-Webhook-Signature-V2 (t=horodatage,v1=HMAC de horodatage.corps) et X-Webhook-Timestamp en plus de la signature standard, afin que les destinataires puissent rejeter les anciennes requêtes rejouées. Consultez le README pour le code de vérification.",
+        "signatureV2Core": "Inventoros signe lui-même chaque livraison avec un horodatage (X-Webhook-Signature-V2 et X-Webhook-Timestamp) : il n'y a rien à activer ici. Consultez le README pour le code de vérification.",
         "headers": "En-têtes personnalisés",
         "headersHelp": "Jusqu'à {max} en-têtes envoyés avec chaque livraison, par exemple Authorization. Les valeurs sont chiffrées et ne sont plus jamais affichées. Les en-têtes d'Inventoros ne peuvent pas être remplacés.",
         "headerName": "Nom de l'en-tête",

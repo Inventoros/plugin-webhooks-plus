@@ -92,6 +92,7 @@
         "blankHelp": "Laat een veld leeg om de grijs weergegeven standaardwaarde van Inventoros te gebruiken. Bij 0 mislukte pogingen wordt automatisch pauzeren uitgeschakeld.",
         "signatureV2": "Handtekening met tijdstempel toevoegen (handtekening v2)",
         "signatureV2Help": "Verzendt X-Webhook-Signature-V2 (t=tijdstempel,v1=HMAC van tijdstempel.body) en X-Webhook-Timestamp naast de standaardhandtekening, zodat ontvangers oude, herhaalde verzoeken kunnen weigeren. Zie de README voor verificatiecode.",
+        "signatureV2Core": "Inventoros ondertekent elke levering zelf met een tijdstempel (X-Webhook-Signature-V2 en X-Webhook-Timestamp), dus hier hoeft niets te worden ingeschakeld. Zie de README voor verificatiecode.",
         "headers": "Aangepaste headers",
         "headersHelp": "Maximaal {max} headers die met elke aflevering worden verzonden, bijvoorbeeld Authorization. Waarden worden versleuteld en nooit meer getoond. Headers van Inventoros kunnen niet worden overschreven.",
         "headerName": "Headernaam",

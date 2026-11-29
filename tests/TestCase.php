@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Inventoros\Plugins\WebhooksPlus\Delivery\DeliveryHooks;
 use Inventoros\Plugins\WebhooksPlus\Delivery\DestinationGuard;
+use Inventoros\Plugins\WebhooksPlus\Delivery\SignatureV2;
 use Inventoros\Plugins\WebhooksPlus\WebhooksPlusPlugin;
 use Inventoros\Plugins\WebhooksPlus\Support\Migrations;
 use Tests\TestCase as InventorosTestCase;
@@ -184,6 +185,17 @@ abstract class TestCase extends InventorosTestCase
     {
         if (! DeliveryHooks::available()) {
             $this->markTestSkipped('This Inventoros has no webhook delivery hooks (Inventoros#253).');
+        }
+    }
+
+    /**
+     * Tests of core's own timestamped signature (since Inventoros 2.6) and
+     * of the plugin's signature on cores without it.
+     */
+    protected function requireCoreSignatures(bool $signed): void
+    {
+        if (SignatureV2::coreSigns() !== $signed) {
+            $this->markTestSkipped($signed ? 'This Inventoros does not sign a timestamp itself.' : 'This Inventoros signs a timestamp itself.');
         }
     }
 

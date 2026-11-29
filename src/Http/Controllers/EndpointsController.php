@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Inventoros\Plugins\WebhooksPlus\Delivery\DeliveryHooks;
 use Inventoros\Plugins\WebhooksPlus\Delivery\EndpointState;
 use Inventoros\Plugins\WebhooksPlus\Delivery\HeaderPolicy;
+use Inventoros\Plugins\WebhooksPlus\Delivery\SignatureV2;
 use Inventoros\Plugins\WebhooksPlus\Delivery\SamplePayloads;
 use Inventoros\Plugins\WebhooksPlus\Models\Endpoint;
 use Inventoros\Plugins\WebhooksPlus\Models\Filter;
@@ -40,12 +41,15 @@ final class EndpointsController extends Controller
         abort_unless(Permissions::allows($user, Permissions::MANAGE), 403);
         $hook = Lookup::webhook($user, $webhook);
 
+        // Where core signs every delivery itself there is nothing to choose.
+        $offersSignature = ! SignatureV2::coreSigns();
+
         $validated = $request->validate([
             'timeout_seconds' => ['nullable', 'integer', 'min:'.DeliveryHooks::MIN_TIMEOUT, 'max:'.DeliveryHooks::MAX_TIMEOUT],
             'max_attempts' => ['nullable', 'integer', 'min:1', 'max:'.DeliveryHooks::MAX_ATTEMPTS],
             'backoff' => ['nullable', 'array', 'max:'.DeliveryHooks::MAX_ATTEMPTS],
             'backoff.*' => ['integer', 'min:'.DeliveryHooks::MIN_BACKOFF, 'max:'.DeliveryHooks::MAX_BACKOFF],
-            'signature_v2' => ['required', 'boolean'],
+            'signature_v2' => [$offersSignature ? 'required' : 'sometimes', 'boolean'],
             'auto_disable_after' => ['nullable', 'integer', 'min:0', 'max:'.Settings::MAX_AUTO_DISABLE_AFTER],
         ]);
 
@@ -53,7 +57,7 @@ final class EndpointsController extends Controller
             'timeout_seconds' => $validated['timeout_seconds'] ?? null,
             'max_attempts' => $validated['max_attempts'] ?? null,
             'backoff' => array_values(array_map('intval', $validated['backoff'] ?? [])) ?: null,
-            'signature_v2' => (bool) $validated['signature_v2'],
+            ...($offersSignature ? ['signature_v2' => (bool) $validated['signature_v2']] : []),
             'auto_disable_after' => $validated['auto_disable_after'] ?? null,
         ]);
 
