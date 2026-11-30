@@ -92,6 +92,7 @@
         "blankHelp": "Deixe um campo vazio para usar o padrão do Inventoros mostrado em cinza. 0 tentativas com falha desativa a pausa automática.",
         "signatureV2": "Adicionar uma assinatura com carimbo de data/hora (assinatura v2)",
         "signatureV2Help": "Envia X-Webhook-Signature-V2 (t=carimbo de data/hora,v1=HMAC de carimbo.corpo) e X-Webhook-Timestamp junto com a assinatura padrão, para que os destinatários possam rejeitar solicitações antigas e repetidas. Consulte o README para ver o código de verificação.",
+        "signatureV2Core": "O próprio Inventoros assina cada entrega com um carimbo de data/hora (X-Webhook-Signature-V2 e X-Webhook-Timestamp), portanto não há nada para ativar aqui. Consulte o README para ver o código de verificação.",
         "headers": "Cabeçalhos personalizados",
         "headersHelp": "Até {max} cabeçalhos enviados com cada entrega, por exemplo Authorization. Os valores são criptografados e nunca mais exibidos. Os cabeçalhos do Inventoros não podem ser substituídos.",
         "headerName": "Nome do cabeçalho",

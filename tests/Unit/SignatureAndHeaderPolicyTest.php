@@ -14,6 +14,42 @@ final class SignatureAndHeaderPolicyTest extends TestCase
 
     private const BODY = '{"id":"wh_1","event":"order.created"}';
 
+    public function test_the_core_format_verifies_with_its_timestamp_header(): void
+    {
+        $signature = hash_hmac('sha256', '1800000000.'.self::BODY, self::SECRET);
+
+        $this->assertTrue(SignatureV2::verify(self::BODY, $signature, self::SECRET, 1_800_000_299, timestampHeader: '1800000000'));
+        $this->assertFalse(SignatureV2::verify(self::BODY, $signature, self::SECRET, 1_800_000_301, timestampHeader: '1800000000'), 'too old');
+        $this->assertFalse(SignatureV2::verify(self::BODY, $signature, self::SECRET, 1_800_000_000, timestampHeader: '1800000001'), 'another timestamp');
+        $this->assertFalse(SignatureV2::verify(self::BODY, $signature, self::SECRET, 1_800_000_000), 'no timestamp');
+        $this->assertFalse(SignatureV2::verify(self::BODY, $signature, self::SECRET, 1_800_000_000, timestampHeader: 'soon'));
+        $this->assertFalse(SignatureV2::verify(self::BODY.' ', $signature, self::SECRET, 1_800_000_000, timestampHeader: '1800000000'));
+        $this->assertFalse(SignatureV2::verify(self::BODY, $signature, 'other', 1_800_000_000, timestampHeader: '1800000000'));
+        $this->assertFalse(SignatureV2::verify(self::BODY, '', self::SECRET, 1_800_000_000, timestampHeader: '1800000000'));
+    }
+
+    public function test_the_documented_php_check_accepts_both_formats(): void
+    {
+        preg_match('/```php\n(.+?)```/s', str_replace("\r\n", "\n", (string) file_get_contents(dirname(__DIR__, 2).'/docs/signatures.md')), $sample);
+        if (! function_exists('verify_inventoros')) {
+            eval($sample[1]);
+        }
+
+        $now = time();
+        $core = hash_hmac('sha256', $now.'.'.self::BODY, self::SECRET);
+        $this->assertTrue(verify_inventoros(self::BODY, $core, (string) $now, self::SECRET));
+        $this->assertFalse(verify_inventoros(self::BODY, $core, (string) ($now - 1), self::SECRET));
+        $this->assertFalse(verify_inventoros(self::BODY.' ', $core, (string) $now, self::SECRET));
+        $this->assertFalse(verify_inventoros(self::BODY, '', (string) $now, self::SECRET));
+        $old = $now - 301;
+        $this->assertFalse(verify_inventoros(self::BODY, hash_hmac('sha256', $old.'.'.self::BODY, self::SECRET), (string) $old, self::SECRET));
+
+        $plugin = SignatureV2::sign(self::BODY, self::SECRET, $now);
+        $this->assertTrue(verify_inventoros(self::BODY, $plugin, (string) $now, self::SECRET));
+        $this->assertTrue(verify_inventoros(self::BODY, $plugin, '', self::SECRET), 'the older format carries its own timestamp');
+        $this->assertFalse(verify_inventoros(self::BODY, SignatureV2::sign(self::BODY, self::SECRET, $old), (string) $now, self::SECRET));
+    }
+
     public function test_a_v2_signature_verifies_within_the_tolerance(): void
     {
         $header = SignatureV2::sign(self::BODY, self::SECRET, 1_800_000_000);

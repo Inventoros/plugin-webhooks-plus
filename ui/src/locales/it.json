@@ -92,6 +92,7 @@
         "blankHelp": "Lasci un campo vuoto per usare il valore predefinito di Inventoros mostrato in grigio. Con 0 tentativi non riusciti la sospensione automatica è disattivata.",
         "signatureV2": "Aggiungi una firma con marca temporale (firma v2)",
         "signatureV2Help": "Invia X-Webhook-Signature-V2 (t=marca temporale,v1=HMAC di marca temporale.corpo) e X-Webhook-Timestamp insieme alla firma standard, così i destinatari possono rifiutare richieste vecchie o ripetute. Consulti il README per il codice di verifica.",
+        "signatureV2Core": "Inventoros firma da sé ogni consegna con una marca temporale (X-Webhook-Signature-V2 e X-Webhook-Timestamp), quindi qui non c'è nulla da attivare. Consulti il README per il codice di verifica.",
         "headers": "Intestazioni personalizzate",
         "headersHelp": "Fino a {max} intestazioni inviate con ogni consegna, ad esempio Authorization. I valori sono cifrati e non vengono più mostrati. Le intestazioni di Inventoros non possono essere sovrascritte.",
         "headerName": "Nome intestazione",

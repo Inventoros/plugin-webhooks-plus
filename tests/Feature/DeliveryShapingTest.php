@@ -121,8 +121,47 @@ final class DeliveryShapingTest extends TestCase
             && $request->header('X-Ok') === ['1']);
     }
 
+    public function test_core_signs_every_delivery_and_the_plugin_adds_no_signature_of_its_own(): void
+    {
+        $this->requireCoreSignatures(true);
+        $webhook = $this->makeWebhook();
+        Endpoint::for($webhook)->update(['signature_v2' => true]); // set while on an older core
+        $this->travelTo(now()->setTimestamp(1_800_000_000));
+
+        $shaped = apply_filters('webhook_delivery_request', ['body' => '{}', 'headers' => [], 'timeout' => 30], $this->makeDelivery($webhook, 'pending'), $webhook);
+        $this->assertArrayNotHasKey(SignatureV2::HEADER, $shaped['headers']);
+        $this->assertArrayNotHasKey(SignatureV2::TIMESTAMP_HEADER, $shaped['headers']);
+
+        WebhookService::dispatch('product.created', ['product' => ['sku' => 'P']], $this->organization->id);
+
+        Http::assertSent(function (HttpRequest $request) use ($webhook) {
+            $header = $request->header(SignatureV2::HEADER);
+            $timestamp = $request->header(SignatureV2::TIMESTAMP_HEADER);
+
+            return count($header) === 1 && preg_match('/^[0-9a-f]{64}$/', $header[0]) === 1
+                && $timestamp === ['1800000000']
+                // The documented receiver check accepts what core sends.
+                && SignatureV2::verify($request->body(), $header[0], $webhook->secret, 1_800_000_010, timestampHeader: $timestamp[0])
+                && ! SignatureV2::verify($request->body(), $header[0], $webhook->secret, 1_800_000_000 + 3600, timestampHeader: $timestamp[0]);
+        });
+    }
+
+    public function test_core_signs_endpoints_the_plugin_was_never_told_to_sign(): void
+    {
+        $this->requireCoreSignatures(true);
+        $webhook = $this->makeWebhook();
+
+        WebhookService::dispatch('product.created', ['product' => ['sku' => 'P']], $this->organization->id);
+
+        Http::assertSent(fn (HttpRequest $request) => SignatureV2::verify(
+            $request->body(), $request->header(SignatureV2::HEADER)[0], $webhook->secret, now()->getTimestamp(),
+            timestampHeader: $request->header(SignatureV2::TIMESTAMP_HEADER)[0],
+        ));
+    }
+
     public function test_signature_v2_verifies_on_the_receiver(): void
     {
+        $this->requireCoreSignatures(false);
         $webhook = $this->makeWebhook();
         Endpoint::for($webhook)->update(['signature_v2' => true]);
         $this->travelTo(now()->setTimestamp(1_800_000_000));
@@ -142,6 +181,7 @@ final class DeliveryShapingTest extends TestCase
 
     public function test_signature_v2_is_off_by_default(): void
     {
+        $this->requireCoreSignatures(false);
         $this->makeWebhook();
 
         WebhookService::dispatch('product.created', ['product' => ['sku' => 'P']], $this->organization->id);

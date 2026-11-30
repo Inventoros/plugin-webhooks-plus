@@ -92,6 +92,7 @@
         "blankHelp": "Leave a field empty to use the Inventoros default shown in grey. 0 failed attempts turns automatic pausing off.",
         "signatureV2": "Add a timestamped signature (signature v2)",
         "signatureV2Help": "Sends X-Webhook-Signature-V2 (t=timestamp,v1=HMAC of timestamp.body) and X-Webhook-Timestamp next to the standard signature, so receivers can reject old, replayed requests. See the README for verification code.",
+        "signatureV2Core": "Inventoros signs every delivery with a timestamp (X-Webhook-Signature-V2 and X-Webhook-Timestamp) itself, so there is nothing to turn on here. See the README for verification code.",
         "headers": "Custom headers",
         "headersHelp": "Up to {max} headers sent with every delivery, for example Authorization. Values are encrypted and never shown again. Inventoros headers cannot be overridden.",
         "headerName": "Header name",

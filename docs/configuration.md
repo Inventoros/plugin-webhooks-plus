@@ -81,7 +81,7 @@ If a stored template cannot be rendered when a delivery is sent, the endpoint re
 | Timeout | 1 to 30 seconds | 30 seconds |
 | Attempts | 1 to 10 | 5 |
 | Wait between attempts | 10 seconds to 24 hours each, up to 10 values; the last repeats | 1 min, 5 min, 30 min, 2 h, 24 h |
-| Signature v2 | on or off | off |
+| Signature v2 (Inventoros before 2.6 only; later versions sign every delivery with a timestamp themselves) | on or off | off |
 | Pause after failed attempts in a row | 0 (never) to 1,000 | the organization default |
 
 Core enforces the same bounds again when it sends. Attempts and waits apply to deliveries queued after the change.

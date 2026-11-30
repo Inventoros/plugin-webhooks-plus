@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Inventoros\Plugins\WebhooksPlus\Delivery\DeliveryHooks;
 use Inventoros\Plugins\WebhooksPlus\Delivery\HeaderPolicy;
+use Inventoros\Plugins\WebhooksPlus\Delivery\SignatureV2;
 use Inventoros\Plugins\WebhooksPlus\Models\Attempt;
 use Inventoros\Plugins\WebhooksPlus\Models\Endpoint;
 use Inventoros\Plugins\WebhooksPlus\Models\Filter;
@@ -114,7 +115,7 @@ final class PagesController
                 'timeout_seconds' => $endpoint?->timeout_seconds,
                 'max_attempts' => $endpoint?->max_attempts,
                 'backoff' => $endpoint?->backoff ?? [],
-                'signature_v2' => (bool) ($endpoint?->signature_v2 ?? false),
+                ...(SignatureV2::coreSigns() ? [] : ['signature_v2' => (bool) ($endpoint?->signature_v2 ?? false)]),
                 'auto_disable_after' => $endpoint?->auto_disable_after,
                 'header_names' => $endpoint?->headerNames() ?? [],
             ],
@@ -122,6 +123,7 @@ final class PagesController
                 ->map(fn (Filter $f) => ['id' => $f->id, 'event' => $f->event, 'match' => $f->match, 'conditions' => $f->conditions ?? [], 'is_active' => $f->is_active])->all(),
             'templates' => Template::query()->where('webhook_id', $webhook->id)->orderBy('id')->get()
                 ->map(fn (Template $t) => ['id' => $t->id, 'event' => $t->event, 'mode' => $t->mode, 'definition' => $t->definition, 'is_active' => $t->is_active])->all(),
+            'coreSignsTimestamps' => SignatureV2::coreSigns(),
             'events' => self::subscribedEvents($webhook),
             'operators' => ConditionEvaluator::OPERATORS,
             'templateFilters' => TemplateRenderer::FILTERS,

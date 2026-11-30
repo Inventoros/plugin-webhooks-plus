@@ -92,6 +92,7 @@
         "blankHelp": "空欄にすると、グレーで表示されている Inventoros の既定値が使われます。失敗回数を 0 にすると自動一時停止はオフになります。",
         "signatureV2": "タイムスタンプ付き署名を追加（署名 v2）",
         "signatureV2Help": "標準の署名に加えて X-Webhook-Signature-V2（t=タイムスタンプ,v1=タイムスタンプ.本文 の HMAC）と X-Webhook-Timestamp を送信し、受信側が古いリクエストや再送されたリクエストを拒否できるようにします。検証コードは README を参照してください。",
+        "signatureV2Core": "Inventoros がすべての配信にタイムスタンプ付きで署名するため（X-Webhook-Signature-V2 と X-Webhook-Timestamp）、ここで有効にする設定はありません。検証コードは README を参照してください。",
         "headers": "カスタムヘッダー",
         "headersHelp": "すべての配信で送信されるヘッダーを最大 {max} 個まで設定できます（例: Authorization）。値は暗号化され、再表示されません。Inventoros のヘッダーは上書きできません。",
         "headerName": "ヘッダー名",

@@ -92,6 +92,7 @@
         "blankHelp": "Gri renkte gösterilen Inventoros varsayılanını kullanmak için alanı boş bırakın. 0 başarısız deneme, otomatik duraklatmayı kapatır.",
         "signatureV2": "Zaman damgalı imza ekle (imza v2)",
         "signatureV2Help": "Alıcıların eski, yeniden oynatılan istekleri reddedebilmesi için standart imzanın yanında X-Webhook-Signature-V2 (t=zaman damgası,v1=zamandamgası.gövde değerinin HMAC'i) ve X-Webhook-Timestamp gönderir. Doğrulama kodu için README dosyasına bakın.",
+        "signatureV2Core": "Inventoros her teslimatı zaman damgasıyla (X-Webhook-Signature-V2 ve X-Webhook-Timestamp) kendisi imzalar; burada açılacak bir şey yoktur. Doğrulama kodu için README dosyasına bakın.",
         "headers": "Özel başlıklar",
         "headersHelp": "Her teslimatla gönderilen en fazla {max} başlık, örneğin Authorization. Değerler şifrelenir ve bir daha gösterilmez. Inventoros başlıkları geçersiz kılınamaz.",
         "headerName": "Başlık adı",

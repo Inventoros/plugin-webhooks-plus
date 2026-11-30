@@ -92,6 +92,7 @@
         "blankHelp": "Lassen Sie ein Feld leer, um den grau angezeigten Inventoros-Standardwert zu verwenden. 0 fehlgeschlagene Versuche deaktiviert das automatische Pausieren.",
         "signatureV2": "Signatur mit Zeitstempel hinzufügen (Signatur v2)",
         "signatureV2Help": "Sendet X-Webhook-Signature-V2 (t=Zeitstempel,v1=HMAC von Zeitstempel.Body) und X-Webhook-Timestamp zusätzlich zur Standardsignatur, sodass Empfänger alte, wiederholte Anfragen ablehnen können. Code zur Überprüfung finden Sie in der README.",
+        "signatureV2Core": "Inventoros signiert jede Zustellung selbst mit einem Zeitstempel (X-Webhook-Signature-V2 und X-Webhook-Timestamp), daher muss hier nichts aktiviert werden. Code zur Überprüfung finden Sie in der README.",
         "headers": "Benutzerdefinierte Header",
         "headersHelp": "Bis zu {max} Header, die mit jeder Zustellung gesendet werden, zum Beispiel Authorization. Werte werden verschlüsselt und nie wieder angezeigt. Inventoros-Header können nicht überschrieben werden.",
         "headerName": "Header-Name",

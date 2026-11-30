@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Fixed
+
+- The documented verification code rejected every delivery on Inventoros 2.6 and later. Core sends `X-Webhook-Signature-V2` itself there, as a bare hex signature with the time in `X-Webhook-Timestamp`, and drops the plugin's header of the same name. Webhooks+ now leaves the signature to core on those versions, and the PHP, Node.js and Python samples accept core's format as well as the older `t=...,v1=...` one. Receivers that copied the earlier samples need the new ones.
+
+### Changed
+
+- On Inventoros 2.6 and later the endpoint page no longer offers the signature v2 option, which had no effect there, and says that core signs every delivery. Older versions keep the option and the header as they were.
+
 ## [1.0.2] - 2026-10-07
 
 ### Fixed

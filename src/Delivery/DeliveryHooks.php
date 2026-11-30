@@ -26,8 +26,9 @@ use Throwable;
  * only answers core's hooks:
  *
  *  - webhook_should_deliver: the endpoint's filters for this event.
- *  - webhook_delivery_request: payload template, custom headers, timeout,
- *    signature v2 and the idempotency headers.
+ *  - webhook_delivery_request: payload template, custom headers, timeout
+ *    and the idempotency headers, and signature v2 on cores that do not
+ *    sign a timestamp themselves.
  *  - webhook_delivery_retry_policy: the endpoint's tries and back-off.
  *  - webhook_delivery_attempted: the attempt log and the auto-disable
  *    circuit breaker.
@@ -157,7 +158,7 @@ final class DeliveryHooks
             $headers[self::HEADER_TEST] = 'true';
         }
 
-        if ($endpoint?->signature_v2) {
+        if ($endpoint?->signature_v2 && ! SignatureV2::coreSigns()) {
             $timestamp = now()->getTimestamp();
             $headers[SignatureV2::HEADER] = SignatureV2::sign($request['body'], (string) $webhook->secret, $timestamp);
             $headers[SignatureV2::TIMESTAMP_HEADER] = (string) $timestamp;

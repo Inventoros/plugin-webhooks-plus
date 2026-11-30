@@ -92,6 +92,7 @@
         "blankHelp": "Pozostaw pole puste, aby użyć domyślnej wartości Inventoros pokazanej na szaro. 0 nieudanych prób wyłącza automatyczne wstrzymywanie.",
         "signatureV2": "Dodaj podpis ze znacznikiem czasu (podpis v2)",
         "signatureV2Help": "Wysyła X-Webhook-Signature-V2 (t=znacznik czasu,v1=HMAC z wartości znacznik_czasu.treść) oraz X-Webhook-Timestamp obok standardowego podpisu, aby odbiorcy mogli odrzucać stare, powtórzone żądania. Kod weryfikacji znajduje się w pliku README.",
+        "signatureV2Core": "Inventoros samodzielnie podpisuje każdą dostawę ze znacznikiem czasu (X-Webhook-Signature-V2 i X-Webhook-Timestamp), więc nie trzeba tu niczego włączać. Kod weryfikacji znajduje się w pliku README.",
         "headers": "Niestandardowe nagłówki",
         "headersHelp": "Do {max} nagłówków wysyłanych z każdym dostarczeniem, na przykład Authorization. Wartości są szyfrowane i nigdy więcej nie są wyświetlane. Nagłówków Inventoros nie można nadpisać.",
         "headerName": "Nazwa nagłówka",

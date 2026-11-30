@@ -22,6 +22,7 @@ const props = defineProps({
     bounds: { type: Object, required: true },
     defaults: { type: Object, required: true },
     hooksAvailable: { type: Boolean, default: true },
+    coreSignsTimestamps: { type: Boolean, default: false },
     urls: { type: Object, required: true },
 });
 
@@ -52,7 +53,7 @@ const saveOptions = () =>
             timeout_seconds: blankToNull(data.timeout_seconds),
             max_attempts: blankToNull(data.max_attempts),
             backoff: String(data.backoff).split(',').map((s) => s.trim()).filter(Boolean).map(Number),
-            signature_v2: data.signature_v2,
+            ...(props.coreSignsTimestamps ? {} : { signature_v2: data.signature_v2 }),
             auto_disable_after: blankToNull(data.auto_disable_after),
         }))
         .post(props.urls.options, { preserveScroll: true });
@@ -204,7 +205,8 @@ const errorsUnder = (bag, prefix) => Object.entries(bag).filter(([key]) => key =
                         <p class="webhooks-plus-help">{{ t('configure.backoffHelp', { min: bounds.backoff[0], max: bounds.backoff[1] }) }}</p>
                     </div>
                     <p class="webhooks-plus-help">{{ t('configure.blankHelp') }}</p>
-                    <label class="webhooks-plus-check">
+                    <p v-if="coreSignsTimestamps" class="webhooks-plus-help">{{ t('configure.signatureV2Core') }}</p>
+                    <label v-else class="webhooks-plus-check">
                         <input v-model="options.signature_v2" type="checkbox" />
                         <span>{{ t('configure.signatureV2') }}<br /><span class="webhooks-plus-help">{{ t('configure.signatureV2Help') }}</span></span>
                     </label>
