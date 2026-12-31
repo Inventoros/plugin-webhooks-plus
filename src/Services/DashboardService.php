@@ -8,6 +8,7 @@ use App\Models\Webhook;
 use App\Models\WebhookDelivery;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inventoros\Plugins\WebhooksPlus\Models\Attempt;
 use Inventoros\Plugins\WebhooksPlus\Models\Endpoint;
@@ -37,6 +38,7 @@ final class DashboardService
         $webhooks = Webhook::query()->where('organization_id', $organizationId)->orderBy('name')->get();
         $outcomes = $this->outcomes($organizationId, $since);
         $attempts = $this->attemptTotals($organizationId, $since);
+        $latencies = $this->latencies($organizationId, $since);
         $endpoints = Endpoint::query()->forOrganization($organizationId)->get()->keyBy('webhook_id');
 
         return $webhooks->map(fn (Webhook $webhook) => $this->summary(
@@ -44,7 +46,7 @@ final class DashboardService
             $outcomes->get($webhook->id, []),
             $attempts->get($webhook->id),
             $endpoints->get($webhook->id),
-            $this->p95($webhook->id, $since),
+            $latencies->get($webhook->id),
         ))->all();
     }
 
@@ -61,7 +63,7 @@ final class DashboardService
             $this->outcomes($organizationId, $since, $webhook->id)->get($webhook->id, []),
             $this->attemptTotals($organizationId, $since, $webhook->id)->get($webhook->id),
             Endpoint::query()->where('webhook_id', $webhook->id)->first(),
-            $this->p95($webhook->id, $since),
+            $this->latencies($organizationId, $since, $webhook->id)->get($webhook->id),
         );
     }
 
@@ -151,24 +153,34 @@ final class DashboardService
             ->keyBy('webhook_id');
     }
 
-    private function p95(int $webhookId, Carbon $since): ?int
+    /**
+     * Nearest-rank 95th percentile of each endpoint's newest responses.
+     * Rank in SQL so the overview reads one value per endpoint, even when
+     * each endpoint has thousands of attempts in the selected window.
+     *
+     * @return Collection<int, int>
+     */
+    private function latencies(int $organizationId, Carbon $since, ?int $webhookId = null): Collection
     {
-        $durations = Attempt::query()
-            ->where('webhook_id', $webhookId)
+        $recent = Attempt::query()
+            ->forOrganization($organizationId)
+            ->when($webhookId !== null, fn ($q) => $q->where('webhook_id', $webhookId))
             ->where('created_at', '>=', $since)
             ->whereNotNull('status_code')
-            ->orderByDesc('id')
-            ->limit(self::LATENCY_SAMPLE)
-            ->pluck('duration_ms')
-            ->map(fn ($ms) => (int) $ms)
-            ->sort()
-            ->values();
+            ->select(['webhook_id', 'duration_ms'])
+            ->selectRaw('row_number() over (partition by webhook_id order by id desc) as recency');
 
-        if ($durations->isEmpty()) {
-            return null;
-        }
+        $ranked = DB::query()->fromSub($recent, 'recent_attempts')
+            ->where('recency', '<=', self::LATENCY_SAMPLE)
+            ->select(['webhook_id', 'duration_ms'])
+            ->selectRaw('row_number() over (partition by webhook_id order by duration_ms) as latency_rank')
+            ->selectRaw('count(*) over (partition by webhook_id) as sample_size');
 
-        return $durations[(int) max(0, ceil(0.95 * $durations->count()) - 1)];
+        return DB::query()->fromSub($ranked, 'ranked_attempts')
+            ->whereRaw('latency_rank * 100 >= sample_size * 95')
+            ->whereRaw('(latency_rank - 1) * 100 < sample_size * 95')
+            ->pluck('duration_ms', 'webhook_id')
+            ->map(fn ($ms) => (int) $ms);
     }
 
     /**

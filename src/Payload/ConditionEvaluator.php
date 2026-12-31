@@ -124,7 +124,9 @@ final class ConditionEvaluator
         }
 
         if (is_numeric($actual) && is_numeric($expected) && ! is_bool($actual) && ! is_bool($expected)) {
-            return (float) $actual === (float) $expected;
+            // Compare numeric strings and integers directly so adjacent
+            // 64-bit IDs are not rounded to the same floating-point value.
+            return ($actual <=> $expected) === 0;
         }
 
         return self::text($actual) === self::text($expected);
@@ -136,14 +138,11 @@ final class ConditionEvaluator
             return false;
         }
 
-        $a = (float) $actual;
-        $b = (float) $expected;
-
         return match ($operator) {
-            'gt' => $a > $b,
-            'gte' => $a >= $b,
-            'lt' => $a < $b,
-            'lte' => $a <= $b,
+            'gt' => $actual > $expected,
+            'gte' => $actual >= $expected,
+            'lt' => $actual < $expected,
+            'lte' => $actual <= $expected,
         };
     }
 

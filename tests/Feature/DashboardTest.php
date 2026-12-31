@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Inventoros\Plugins\WebhooksPlus\Tests\Feature;
 
 use App\Jobs\WebhookDeliveryJob;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Inventoros\Plugins\WebhooksPlus\Models\Attempt;
 use Inventoros\Plugins\WebhooksPlus\Services\DashboardService;
@@ -19,6 +20,34 @@ final class DashboardTest extends TestCase
             'attempt' => 1, 'successful' => $ok, 'status_code' => $status, 'duration_ms' => $ms, 'error' => null,
             'created_at' => $at === 'now' ? now() : $at,
         ]);
+    }
+
+    public function test_latency_query_count_is_independent_of_the_number_of_endpoints(): void
+    {
+        $dashboard = app(DashboardService::class);
+        $first = $this->makeWebhook();
+        $this->attemptRow($first->id, $this->makeDelivery($first, 'success')->id, true, 123);
+        DB::enableQueryLog();
+        try {
+            DB::flushQueryLog();
+            $dashboard->overview($this->organization->id, 24);
+            $queries = count(DB::getQueryLog());
+
+            $second = $this->makeWebhook();
+            $empty = $this->makeWebhook();
+            foreach (range(1, 20) as $i) {
+                $this->attemptRow($second->id, $this->makeDelivery($second, 'success')->id, true, $i);
+            }
+            DB::flushQueryLog();
+            $rows = collect($dashboard->overview($this->organization->id, 24))->keyBy('id');
+            $this->assertSame($queries, count(DB::getQueryLog()));
+            $this->assertSame(123, $rows[$first->id]['p95_ms']);
+            $this->assertSame(19, $rows[$second->id]['p95_ms']);
+            $this->assertNull($rows[$empty->id]['p95_ms']);
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 
     public function test_success_rate_latency_and_counts_per_endpoint(): void

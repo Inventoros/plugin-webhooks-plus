@@ -131,6 +131,18 @@ final class TemplateRendererTest extends TestCase
         TemplateRenderer::render('map', ['template' => ['x' => '{{ data.order | exec:"ls" }}']], self::PAYLOAD);
     }
 
+    public function test_filter_arguments_must_have_the_documented_type_and_arity(): void
+    {
+        foreach (['round:"abc"', 'round:1.5', 'round:-1', 'round:11', 'join:false', 'upper:"ignored"'] as $filter) {
+            $this->assertNotSame([], TemplateRenderer::errors('map', ['template' => '{{ data.order.total | '.$filter.' }}']), $filter);
+        }
+        $this->assertSame(['old' => 142.0], $this->map(['old' => '{{ data.order.total | round:"abc" }}']));
+        $this->assertSame(['amount' => 141.8, 'items' => 'WID-001|GAD-002'], $this->map([
+            'amount' => '{{ data.order.total | round:1 }}',
+            'items' => '{{ data.order.items.*.sku | join:"|" }}',
+        ]));
+    }
+
     public function test_the_envelope_variables_are_ordinary_paths(): void
     {
         $out = $this->map(['id' => '{{ id }}', 'event' => '{{ event | upper }}', 'at' => '{{ timestamp }}']);
