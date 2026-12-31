@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- The delivery dashboard now calculates 95th percentile latency for all endpoints in one query, keeping the newest 5,000 responses per endpoint.
+
 - Saving a template now checks that round takes 0 to 10 decimal places, join has a text separator, and filters without parameters receive none. Existing templates keep rendering.
 
 - Numeric conditions distinguish adjacent 64-bit integer IDs, including in lists.
