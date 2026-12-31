@@ -63,7 +63,9 @@ final class TemplateRenderer
      */
     public static function render(string $mode, array $definition, array $payload): string
     {
-        $errors = self::errors($mode, $definition);
+        // Keep rendering already-saved templates that relied on argument
+        // coercion. Editing or saving one requires explicit arguments.
+        $errors = self::validate($mode, $definition, false);
 
         if ($errors !== []) {
             throw new TemplateException(implode(' ', $errors));
@@ -92,6 +94,11 @@ final class TemplateRenderer
      * @return array<string, string>
      */
     public static function errors(mixed $mode, mixed $definition): array
+    {
+        return self::validate($mode, $definition, true);
+    }
+
+    private static function validate(mixed $mode, mixed $definition, bool $strictArguments): array
     {
         if (! in_array($mode, self::MODES, true)) {
             return ['mode' => 'Choose "fields" or "map".'];
@@ -123,12 +130,12 @@ final class TemplateRenderer
 
         $nodes = 0;
         $placeholders = 0;
-        $error = self::checkNode($definition['template'], 0, $nodes, $placeholders);
+        $error = self::checkNode($definition['template'], 0, $nodes, $placeholders, $strictArguments);
 
         return $error === null ? [] : ['definition.template' => $error];
     }
 
-    private static function checkNode(mixed $node, int $depth, int &$nodes, int &$placeholders): ?string
+    private static function checkNode(mixed $node, int $depth, int &$nodes, int &$placeholders, bool $strictArguments): ?string
     {
         if (++$nodes > self::MAX_NODES) {
             return 'The template has more than '.self::MAX_NODES.' values.';
@@ -144,7 +151,7 @@ final class TemplateRenderer
                     return 'Object keys are at most 200 characters.';
                 }
 
-                $error = self::checkNode($child, $depth + 1, $nodes, $placeholders);
+                $error = self::checkNode($child, $depth + 1, $nodes, $placeholders, $strictArguments);
 
                 if ($error !== null) {
                     return $error;
@@ -167,7 +174,7 @@ final class TemplateRenderer
                 return 'The template has more than '.self::MAX_PLACEHOLDERS.' placeholders.';
             }
 
-            $error = self::checkExpression($expression);
+            $error = self::checkExpression($expression, $strictArguments);
 
             if ($error !== null) {
                 return $error;
@@ -177,7 +184,7 @@ final class TemplateRenderer
         return null;
     }
 
-    private static function checkExpression(string $expression): ?string
+    private static function checkExpression(string $expression, bool $strictArguments): ?string
     {
         $parts = self::split($expression);
         $path = array_shift($parts);
@@ -199,6 +206,18 @@ final class TemplateRenderer
 
             if ($hasArgument && $argument === self::INVALID) {
                 return "The value after {$name}: must be a JSON literal (\"text\", 12, true, false or null).";
+            }
+
+            if ($strictArguments && $hasArgument) {
+                if ($name === 'round' && (! is_int($argument) || $argument < 0 || $argument > 10)) {
+                    return 'Give round a whole number of decimal places from 0 to 10.';
+                }
+                if ($name === 'join' && ! is_string($argument)) {
+                    return 'Give join a text separator in double quotes.';
+                }
+                if (! in_array($name, ['default', 'join', 'round'], true)) {
+                    return "The {$name} filter takes no argument.";
+                }
             }
         }
 

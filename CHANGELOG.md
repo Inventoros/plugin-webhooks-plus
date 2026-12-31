@@ -6,6 +6,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ### Fixed
 
+- Saving a template now checks that round takes 0 to 10 decimal places, join has a text separator, and filters without parameters receive none. Existing templates keep rendering.
+
 - Numeric conditions distinguish adjacent 64-bit integer IDs, including in lists.
 
 ## [1.0.3] - 2026-12-28
