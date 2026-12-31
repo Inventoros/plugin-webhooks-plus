@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Fixed
+
+- Numeric conditions distinguish adjacent 64-bit integer IDs, including in lists.
+
 ## [1.0.3] - 2026-12-28
 
 ### Fixed

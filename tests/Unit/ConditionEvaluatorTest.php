@@ -72,6 +72,15 @@ final class ConditionEvaluatorTest extends TestCase
         $this->assertSame($expected, ConditionEvaluator::holds($condition, self::PAYLOAD));
     }
 
+    public function test_large_integer_identifiers_remain_distinct_in_numeric_conditions(): void
+    {
+        $payload = ['id' => '9007199254740993'];
+        $condition = ['path' => 'id', 'value' => '9007199254740992'];
+        $this->assertFalse(ConditionEvaluator::holds($condition + ['operator' => 'eq'], $payload));
+        $this->assertTrue(ConditionEvaluator::holds($condition + ['operator' => 'gt'], $payload));
+        $this->assertFalse(ConditionEvaluator::holds(['path' => 'id', 'operator' => 'in', 'value' => [9007199254740992]], $payload));
+    }
+
     public function test_all_needs_every_condition_and_any_needs_one(): void
     {
         $conditions = [
